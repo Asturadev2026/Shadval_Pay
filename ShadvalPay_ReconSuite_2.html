@@ -1,0 +1,1305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>ShadvalPay ReconSuite — Reconciliation Control Platform</title>
+<style>
+:root{
+  --blue:#0f62c4; --blue-d:#0a4a97; --blue-l:#e8f0fb; --blue-ll:#f4f8fe;
+  --red:#e8402c; --red-d:#c22f1e; --red-l:#fdecea;
+  --ink:#132033; --ink-2:#3d4b5f; --muted:#6b7a90; --line:#e4e9f1; --line-2:#eef2f7;
+  --bg:#f5f7fb; --card:#ffffff; --white:#fff;
+  --green:#128a5b; --green-l:#e5f5ee; --amber:#b7791f; --amber-l:#fdf4e3;
+  --purple:#6b3fc4; --purple-l:#efe9fb; --slate:#516073;
+  --ok:#128a5b; --warn:#b7791f; --err:#e8402c;
+  --shadow:0 1px 2px rgba(19,32,51,.06),0 4px 16px rgba(19,32,51,.06);
+  --shadow-lg:0 8px 40px rgba(19,32,51,.16);
+  --r:10px; --r-s:7px;
+  --f:"Segoe UI",Roboto,-apple-system,BlinkMacSystemFont,Arial,sans-serif;
+  --mono:"SF Mono",ui-monospace,"Cascadia Mono","Consolas",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--f);background:var(--bg);color:var(--ink);font-size:13.5px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer}
+a{color:var(--blue);text-decoration:none}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#cfd8e6;border-radius:8px;border:2px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:#b6c2d6}
+
+/* ---------- LOGIN ---------- */
+#login{position:fixed;inset:0;z-index:2000;background:
+  radial-gradient(1200px 500px at 80% -10%,rgba(15,98,196,.14),transparent),
+  radial-gradient(900px 500px at -10% 110%,rgba(232,64,44,.10),transparent),#eef3fa;
+  display:flex;align-items:center;justify-content:center}
+.login-card{background:#fff;width:390px;max-width:92vw;border-radius:16px;box-shadow:var(--shadow-lg);padding:34px 32px;border:1px solid var(--line)}
+.login-card img{height:150px;margin:0 auto 6px;display:block}
+.login-card .sub{color:var(--muted);font-size:12.5px;margin:2px 0 22px}
+.login-card label{display:block;font-size:11.5px;font-weight:600;color:var(--ink-2);margin:14px 0 6px;letter-spacing:.02em}
+.login-card input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;font-size:14px;background:#fbfcfe}
+.login-card input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-l)}
+.login-btn{width:100%;margin-top:22px;background:var(--blue);color:#fff;border:none;padding:12px;border-radius:9px;font-weight:600;font-size:14px}
+.login-btn:hover{background:var(--blue-d)}
+.login-note{margin-top:16px;font-size:11px;color:var(--muted);text-align:center;line-height:1.6}
+.login-badge{display:inline-flex;gap:6px;align-items:center;background:var(--blue-l);color:var(--blue-d);font-size:10.5px;font-weight:600;padding:4px 9px;border-radius:20px;margin-bottom:14px}
+
+/* ---------- SHELL ---------- */
+.app{display:none;grid-template-columns:230px 1fr;grid-template-rows:130px 1fr;height:100vh}
+.app.on{display:grid}
+.topbar{grid-column:1/3;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:0 18px;z-index:40;position:relative}
+.topbar .logo{height:110px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
+.brand-tag{font-weight:700;color:var(--ink);font-size:14px;letter-spacing:-.01em}
+.brand-tag small{display:block;font-weight:500;color:var(--muted);font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+.top-sep{width:1px;height:26px;background:var(--line)}
+.env-pill{background:var(--green-l);color:var(--green);font-weight:600;font-size:11px;padding:4px 10px;border-radius:20px;display:inline-flex;gap:6px;align-items:center}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(18,138,91,.5);animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(18,138,91,.45)}70%{box-shadow:0 0 0 7px rgba(18,138,91,0)}100%{box-shadow:0 0 0 0 rgba(18,138,91,0)}}
+.top-spacer{flex:1}
+.top-clock{font-family:var(--mono);font-size:12px;color:var(--ink-2);background:var(--bg);padding:6px 11px;border-radius:8px;border:1px solid var(--line)}
+.top-clock b{color:var(--blue-d)}
+.top-btn{position:relative;width:34px;height:34px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:15px;display:grid;place-items:center;color:var(--slate)}
+.top-btn:hover{background:var(--bg)}
+.top-btn .dot{position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;font-size:9px;font-weight:700;min-width:15px;height:15px;border-radius:8px;display:grid;place-items:center;padding:0 3px;border:2px solid #fff}
+.user-chip{display:flex;align-items:center;gap:9px;padding:4px 6px 4px 4px;border-radius:22px;border:1px solid var(--line);background:#fff}
+.avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--blue-d));color:#fff;font-weight:700;font-size:11px;display:grid;place-items:center}
+.user-chip .nm{font-size:12px;font-weight:600;line-height:1.1}
+.user-chip .rl{font-size:10px;color:var(--muted)}
+
+/* ---------- SIDEBAR ---------- */
+.side{grid-row:2/3;background:#0e2038;color:#c7d2e2;overflow-y:auto;padding:12px 10px 30px}
+.side::-webkit-scrollbar-thumb{background:#26405f}
+.nav-group{font-size:10px;font-weight:700;letter-spacing:.09em;color:#61789c;text-transform:uppercase;margin:16px 12px 7px}
+.nav{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:8px;color:#c0cde0;font-size:13px;font-weight:500;position:relative;margin-bottom:2px}
+.nav:hover{background:#16294a;color:#fff}
+.nav.active{background:var(--blue);color:#fff;font-weight:600;box-shadow:0 2px 10px rgba(15,98,196,.45)}
+.nav .ic{width:18px;text-align:center;font-size:14px}
+.nav .cnt{margin-left:auto;background:rgba(255,255,255,.14);color:#fff;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:10px;min-width:20px;text-align:center}
+.nav.active .cnt{background:rgba(255,255,255,.25)}
+.nav .cnt.red{background:var(--red)}
+.side-foot{margin:20px 12px 0;padding-top:14px;border-top:1px solid #21375a;font-size:10.5px;color:#5f7a9f;line-height:1.7}
+
+/* ---------- MAIN ---------- */
+.main{grid-row:2/3;overflow-y:auto;padding:20px 24px 60px}
+.page{display:none;animation:fade .25s ease}
+.page.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.ph h1{font-size:21px;margin:0;letter-spacing:-.02em}
+.ph .crumb{font-size:11.5px;color:var(--muted);margin-bottom:3px}
+.ph p{margin:5px 0 0;color:var(--muted);font-size:12.5px;max-width:640px}
+.ph-actions{display:flex;gap:9px;flex-wrap:wrap}
+
+/* buttons */
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink-2);padding:8px 13px;border-radius:8px;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:7px}
+.btn:hover{background:var(--bg);border-color:#d3dced}
+.btn.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn.pri:hover{background:var(--blue-d)}
+.btn.red{background:var(--red);color:#fff;border-color:var(--red)}
+.btn.red:hover{background:var(--red-d)}
+.btn.ok{background:var(--green);color:#fff;border-color:var(--green)}
+.btn.ghost{background:transparent}
+.btn.sm{padding:5px 10px;font-size:11.5px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* KPI cards */
+.grid{display:grid;gap:14px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px 16px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.kpi .k-top{display:flex;justify-content:space-between;align-items:flex-start}
+.kpi .k-lab{font-size:11.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.kpi .k-ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:15px}
+.kpi .k-val{font-size:26px;font-weight:700;margin-top:9px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi .k-val small{font-size:14px;font-weight:600;color:var(--muted)}
+.kpi .k-sub{font-size:11.5px;color:var(--muted);margin-top:4px;display:flex;gap:6px;align-items:center}
+.trend{font-weight:700;font-size:11px}
+.trend.up{color:var(--green)}.trend.dn{color:var(--red)}
+.kpi.accent-blue{border-top:3px solid var(--blue)}
+.kpi.accent-red{border-top:3px solid var(--red)}
+.kpi.accent-green{border-top:3px solid var(--green)}
+.kpi.accent-amber{border-top:3px solid var(--amber)}
+.kpi.accent-purple{border-top:3px solid var(--purple)}
+
+/* cards / panels */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.card-h{padding:13px 16px;border-bottom:1px solid var(--line-2);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.card-h h3{margin:0;font-size:13.5px;font-weight:700}
+.card-h .hint{font-size:11px;color:var(--muted);font-weight:500}
+.card-b{padding:16px}
+.cols{display:grid;gap:14px}
+.c-2{grid-template-columns:1.6fr 1fr}
+.c-2e{grid-template-columns:1fr 1fr}
+.c-3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:1100px){.c-2,.c-2e,.c-3{grid-template-columns:1fr}}
+
+/* tabs */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;flex-wrap:wrap}
+.tab{padding:9px 15px;font-size:12.5px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;display:flex;gap:7px;align-items:center}
+.tab:hover{color:var(--ink-2)}
+.tab.active{color:var(--blue);border-bottom-color:var(--blue)}
+.tab .tcnt{background:var(--bg);color:var(--slate);font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:10px}
+.tab.active .tcnt{background:var(--blue-l);color:var(--blue-d)}
+.subpane{display:none}.subpane.on{display:block}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;border-radius:var(--r);border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:12.5px;background:#fff}
+thead th{background:#f7f9fc;text-align:left;padding:10px 12px;font-size:10.5px;font-weight:700;color:var(--slate);text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;z-index:1}
+tbody td{padding:9px 12px;border-bottom:1px solid var(--line-2);white-space:nowrap}
+tbody tr{cursor:pointer;transition:background .12s}
+tbody tr:hover{background:var(--blue-ll)}
+tbody tr:last-child td{border-bottom:none}
+.mono{font-family:var(--mono);font-size:11.5px;color:var(--ink-2)}
+.amt{font-family:var(--mono);font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.right{text-align:right}
+.dim{color:var(--muted)}
+.strong{font-weight:700}
+
+/* badges */
+.bg{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:20px;font-size:10.5px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.bg::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.9}
+.bg.ok{background:var(--green-l);color:var(--green)}
+.bg.err{background:var(--red-l);color:var(--red-d)}
+.bg.warn{background:var(--amber-l);color:var(--amber)}
+.bg.info{background:var(--blue-l);color:var(--blue-d)}
+.bg.pur{background:var(--purple-l);color:var(--purple)}
+.bg.gray{background:#eef1f6;color:var(--slate)}
+.bg.plain::before{display:none}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:7px;font-size:11px;font-weight:600;background:var(--bg);color:var(--slate);border:1px solid var(--line)}
+
+/* filter bar */
+.fbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:13px}
+.fbar input,.fbar select{padding:8px 11px;border:1px solid var(--line);border-radius:8px;font-size:12.5px;background:#fff;color:var(--ink)}
+.fbar input:focus,.fbar select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-l)}
+.fbar .search{min-width:230px;position:relative;flex:1;max-width:340px}
+.fbar .search input{width:100%;padding-left:32px}
+.fbar .search::before{content:"🔍";position:absolute;left:10px;top:8px;font-size:12px;opacity:.5}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:none;background:#fff;padding:7px 12px;font-size:11.5px;font-weight:600;color:var(--muted);border-right:1px solid var(--line)}
+.seg button:last-child{border-right:none}
+.seg button.on{background:var(--blue);color:#fff}
+
+/* progress / bars */
+.mrate{display:flex;align-items:center;gap:14px}
+.donut{--p:0;--c:var(--green);width:120px;height:120px;border-radius:50%;
+  background:conic-gradient(var(--c) calc(var(--p)*1%), #edf1f7 0);
+  display:grid;place-items:center;position:relative;flex-shrink:0}
+.donut::before{content:"";position:absolute;inset:14px;background:#fff;border-radius:50%}
+.donut .dc{position:relative;text-align:center}
+.donut .dc b{font-size:24px;font-weight:800;color:var(--ink)}
+.donut .dc span{display:block;font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.legend{flex:1;display:flex;flex-direction:column;gap:9px}
+.leg{display:flex;align-items:center;gap:9px;font-size:12px}
+.leg .sw{width:11px;height:11px;border-radius:3px}
+.leg .lv{margin-left:auto;font-weight:700;font-family:var(--mono)}
+
+.barrow{display:flex;align-items:center;gap:11px;padding:7px 0}
+.barrow .bl{width:150px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:8px}
+.barrow .bt{flex:1;height:9px;background:#eef1f7;border-radius:6px;overflow:hidden}
+.barrow .bf{height:100%;border-radius:6px}
+.barrow .bv{width:120px;text-align:right;font-family:var(--mono);font-size:11.5px;font-weight:600}
+
+.svc-ic{width:26px;height:26px;border-radius:7px;display:inline-grid;place-items:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0}
+.ic-aeps{background:#0f62c4}.ic-dmt{background:#128a5b}.ic-bbps{background:#b7791f}
+.ic-qr{background:#6b3fc4}.ic-wallet{background:#e8402c}.ic-comm{background:#0e7490}
+
+/* live feed */
+.feed{max-height:340px;overflow-y:auto}
+.fitem{display:flex;gap:11px;padding:9px 4px;border-bottom:1px solid var(--line-2);align-items:center;animation:slidein .4s ease}
+@keyframes slidein{from{opacity:0;transform:translateX(-8px);background:var(--blue-ll)}to{opacity:1}}
+.fitem .fmeta{flex:1;min-width:0}
+.fitem .ft{font-size:12px;font-weight:600}
+.fitem .fs{font-size:11px;color:var(--muted)}
+.fitem .fa{font-family:var(--mono);font-weight:700;font-size:12px}
+
+/* three-way match visual */
+.match3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:8px 0 4px}
+.m3{border:1.5px solid var(--line);border-radius:10px;padding:13px;position:relative}
+.m3.m-ok{border-color:var(--green);background:var(--green-l)}
+.m3.m-bad{border-color:var(--red);background:var(--red-l)}
+.m3.m-wait{border-color:var(--amber);background:var(--amber-l)}
+.m3 .m3h{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--slate);display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
+.m3 .m3row{display:flex;justify-content:space-between;font-size:11.5px;padding:3px 0}
+.m3 .m3row span:first-child{color:var(--muted)}
+.m3 .m3row span:last-child{font-weight:600;font-family:var(--mono)}
+.m3tick{font-size:15px}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(15,25,45,.42);z-index:900;opacity:0;pointer-events:none;transition:.2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100vh;width:640px;max-width:96vw;background:#fff;z-index:1000;box-shadow:var(--shadow-lg);transform:translateX(100%);transition:transform .28s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.dr-h{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.dr-h h2{margin:0;font-size:16px}
+.dr-h .sub{font-size:11.5px;color:var(--muted);margin-top:3px}
+.dr-x{width:32px;height:32px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:16px;color:var(--slate);flex-shrink:0}
+.dr-x:hover{background:var(--bg)}
+.dr-b{padding:18px 20px;overflow-y:auto;flex:1}
+.dr-f{padding:13px 20px;border-top:1px solid var(--line);display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap;background:#fbfcfe}
+.dsec{margin-bottom:18px}
+.dsec h4{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--slate);margin:0 0 10px;font-weight:700;display:flex;align-items:center;gap:8px}
+.dsec h4::after{content:"";flex:1;height:1px;background:var(--line-2)}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:5px 12px;font-size:12.5px}
+.kv .k{color:var(--muted)}
+.kv .v{font-weight:600;font-family:var(--mono);font-size:12px;word-break:break-all}
+.timeline{position:relative;padding-left:22px}
+.timeline::before{content:"";position:absolute;left:6px;top:4px;bottom:4px;width:2px;background:var(--line)}
+.tl{position:relative;padding:0 0 15px}
+.tl::before{content:"";position:absolute;left:-19px;top:2px;width:11px;height:11px;border-radius:50%;background:#fff;border:2px solid var(--blue)}
+.tl.done::before{background:var(--green);border-color:var(--green)}
+.tl.now::before{background:var(--amber);border-color:var(--amber);animation:pulse 1.6s infinite}
+.tl .tlt{font-size:12.5px;font-weight:600}
+.tl .tld{font-size:11px;color:var(--muted);margin-top:1px}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:1100;display:none;place-items:center;background:rgba(15,25,45,.42)}
+.modal.on{display:grid}
+.mbox{background:#fff;border-radius:14px;width:520px;max-width:94vw;box-shadow:var(--shadow-lg);overflow:hidden;animation:pop .2s ease}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+.mbox .mh{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.mbox .mh h3{margin:0;font-size:15px}
+.mbox .mb{padding:20px}
+.mbox .mf{padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:9px;justify-content:flex-end;background:#fbfcfe}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11.5px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font-size:13px;font-family:inherit}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-l)}
+
+/* toast */
+#toasts{position:fixed;bottom:20px;right:20px;z-index:1500;display:flex;flex-direction:column;gap:10px}
+.toast{background:#0e2038;color:#fff;padding:12px 16px;border-radius:10px;box-shadow:var(--shadow-lg);font-size:12.5px;display:flex;gap:11px;align-items:flex-start;min-width:290px;max-width:380px;animation:tin .3s ease;border-left:4px solid var(--blue)}
+.toast.ok{border-left-color:var(--green)}.toast.err{border-left-color:var(--red)}.toast.warn{border-left-color:var(--amber)}
+@keyframes tin{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+.toast .ti{font-size:16px}
+.toast .tt{font-weight:700;margin-bottom:2px}
+.toast .td{color:#b9c6da;font-size:11.5px}
+
+/* misc */
+.eq{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-family:var(--mono);font-size:12.5px;background:var(--blue-ll);border:1px solid var(--blue-l);border-radius:10px;padding:14px 16px}
+.eq .eqb{background:#fff;border:1px solid var(--line);border-radius:7px;padding:7px 11px;text-align:center}
+.eq .eqb small{display:block;font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-family:var(--f);font-weight:700;margin-bottom:2px}
+.eq .eqb b{font-size:14px}
+.eq .op{font-size:16px;font-weight:700;color:var(--slate)}
+.eq .eqb.res{background:var(--green-l);border-color:var(--green)}
+.eq .eqb.res b{color:var(--green)}
+.eq .eqb.bad{background:var(--red-l);border-color:var(--red)}
+.note{background:var(--amber-l);border:1px solid #f0dca8;border-radius:9px;padding:11px 13px;font-size:12px;color:#7a5a12;display:flex;gap:9px}
+.note.blue{background:var(--blue-ll);border-color:var(--blue-l);color:var(--blue-d)}
+.note.green{background:var(--green-l);border-color:#bfe6d2;color:#0c6a45}
+.pill-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.statpill{background:#fff;border:1px solid var(--line);border-radius:9px;padding:10px 13px;flex:1;min-width:130px}
+.statpill .sl{font-size:10.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.statpill .sv{font-size:18px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums}
+.empty{text-align:center;padding:40px;color:var(--muted)}
+.empty .ei{font-size:34px;opacity:.4}
+.dot-sep{color:var(--line);margin:0 6px}
+.mini-bars{display:flex;gap:3px;align-items:flex-end;height:34px}
+.mini-bars i{flex:1;background:var(--blue-l);border-radius:2px 2px 0 0;min-width:3px}
+.mini-bars i.hi{background:var(--blue)}
+.flag{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:5px;background:var(--red-l);color:var(--red-d);margin-left:6px}
+.progline{height:6px;background:#eef1f7;border-radius:5px;overflow:hidden;margin-top:6px}
+.progline i{display:block;height:100%;background:var(--blue);border-radius:5px;transition:width .5s}
+.sla-clock{font-family:var(--mono);font-weight:700}
+.sla-ok{color:var(--green)}.sla-warn{color:var(--amber)}.sla-crit{color:var(--red)}
+kbd{background:#eef1f7;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;font-family:var(--mono);font-size:11px}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+  <div class="login-card">
+    <span class="login-badge">🔒 Internal Ops Console</span>
+    <img id="loginLogo" alt="ShadvalPay"/>
+    <div style="font-size:17px;font-weight:800;margin-top:6px">ReconSuite</div>
+    <div class="sub">Reconciliation & Settlement Control Platform</div>
+    <label>User ID</label>
+    <input id="lu" value="recon.ops@shadvalpay.co.in"/>
+    <label>Password</label>
+    <input id="lp" type="password" value="••••••••••"/>
+    <button class="login-btn" onclick="doLogin()">Sign in to console</button>
+    <div class="login-note">Powered by <b>AstonomiQ ReconSuite</b> · v3.4.1<br/>Demo environment — sample data, no live money movement</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="app" id="app">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <img class="logo" id="topLogo" alt="ShadvalPay"/>
+    <div class="top-sep"></div>
+    <div class="brand-tag">ReconSuite<small>Settlement Control</small></div>
+    <div class="env-pill"><span class="live-dot"></span>Live · Prod-Mirror</div>
+    <div class="top-spacer"></div>
+    <div class="top-clock" id="clock">--:--:--</div>
+    <button class="top-btn" title="Run reconciliation now" onclick="runReconNow()">⟳</button>
+    <button class="top-btn" title="Alerts" onclick="go('exceptions')"><span>🔔</span><span class="dot" id="alertDot">0</span></button>
+    <div class="user-chip">
+      <div class="avatar">RO</div>
+      <div><div class="nm">Recon Ops</div><div class="rl">Settlement Admin</div></div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <nav class="side" id="side">
+    <div class="nav-group">Overview</div>
+    <div class="nav active" data-go="dashboard"><span class="ic">▦</span> Control Tower</div>
+    <div class="nav" data-go="livefeed"><span class="ic">📡</span> Live Transactions <span class="cnt" id="nvLive">0</span></div>
+
+    <div class="nav-group">Reconciliation</div>
+    <div class="nav" data-go="rec-aeps"><span class="ic">🏧</span> AePS Recon <span class="cnt red" id="nvAeps">0</span></div>
+    <div class="nav" data-go="rec-dmt"><span class="ic">💸</span> DMT Recon <span class="cnt" id="nvDmt">0</span></div>
+    <div class="nav" data-go="rec-bbps"><span class="ic">🧾</span> BBPS / Recharge <span class="cnt" id="nvBbps">0</span></div>
+    <div class="nav" data-go="rec-qr"><span class="ic">📲</span> QR / UPI Recon <span class="cnt" id="nvQr">0</span></div>
+    <div class="nav" data-go="rec-wallet"><span class="ic">👛</span> Wallet Ledger</div>
+    <div class="nav" data-go="rec-comm"><span class="ic">🪙</span> Commission Recon</div>
+    <div class="nav" data-go="rec-gst"><span class="ic">🧮</span> GST / Tax Recon <span class="cnt" id="nvGst">0</span></div>
+
+    <div class="nav-group">Operations</div>
+    <div class="nav" data-go="exceptions"><span class="ic">⚠️</span> Exceptions <span class="cnt red" id="nvExc">0</span></div>
+    <div class="nav" data-go="disputes"><span class="ic">🎫</span> Disputes & Refunds <span class="cnt" id="nvDisp">0</span></div>
+    <div class="nav" data-go="settlements"><span class="ic">🗂️</span> Settlement Files <span class="cnt" id="nvFiles">0</span></div>
+    <div class="nav" data-go="retailers"><span class="ic">🏪</span> Retailers</div>
+
+    <div class="nav-group">Insight & Control</div>
+    <div class="nav" data-go="reports"><span class="ic">📊</span> Reports & MIS</div>
+    <div class="nav" data-go="rules"><span class="ic">⚙️</span> Match Rules</div>
+    <div class="nav" data-go="audit"><span class="ic">🛡️</span> Audit Trail</div>
+
+    <div class="nav-group">Configuration</div>
+    <div class="nav" data-go="config-products"><span class="ic">➕</span> Add Product / Rail</div>
+    <div class="nav" data-go="config-tolerance"><span class="ic">🎚️</span> Exception Tolerance</div>
+    <div class="nav" data-go="config-settings"><span class="ic">🔧</span> Settings</div>
+    <div class="nav" data-go="config-users"><span class="ic">👥</span> Users & Roles</div>
+
+    <div class="side-foot">
+      <b style="color:#8fa6c6">AstonomiQ ReconSuite</b><br/>
+      Deployment: Shadval Pay Pvt Ltd<br/>
+      Cycle date: <span id="footDate"></span><br/>
+      Engine: 3-way match + fuzzy<br/>
+      Ledger: idempotent · real-time
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main" id="main"><!-- pages injected --></main>
+</div>
+
+<!-- overlays -->
+<div class="scrim" id="scrim" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer"><div id="drawerContent"></div></div>
+<div class="modal" id="modal"><div class="mbox" id="modalBox"></div></div>
+<div id="toasts"></div>
+
+<script id="LOGODATA" type="text/plain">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</script>
+<script>
+/* ============================================================
+   ShadvalPay ReconSuite — mock reconciliation platform
+   All data is synthetic. No real money movement.
+   ============================================================ */
+const LOGO="data:image/webp;base64,"+document.getElementById('LOGODATA').textContent.trim();
+document.getElementById('loginLogo').src=LOGO;
+document.getElementById('topLogo').src=LOGO;
+
+function doLogin(){
+  document.getElementById('login').style.display='none';
+  document.getElementById('app').classList.add('on');
+  boot();
+}
+
+/* ===== UTILITIES ===== */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+function money(n,dec=2){const s=Math.abs(n).toLocaleString('en-IN',{minimumFractionDigits:dec,maximumFractionDigits:dec});return (n<0?'-₹':'₹')+s;}
+function money0(n){return money(n,0);}
+function num(n){return n.toLocaleString('en-IN');}
+const pad=n=>String(n).padStart(2,'0');
+function fmtDT(d){return `${pad(d.getDate())} ${MON[d.getMonth()]} ${d.getFullYear()}, ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;}
+function fmtD(d){return `${pad(d.getDate())} ${MON[d.getMonth()]} ${d.getFullYear()}`;}
+function fmtT(d){return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;}
+function timeAgo(d){const s=(Date.now()-d)/1000;if(s<60)return Math.floor(s)+'s ago';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return Math.floor(s/86400)+'d ago';}
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+let SEED=987654321;
+function rng(){SEED^=SEED<<13;SEED^=SEED>>>17;SEED^=SEED<<5;return ((SEED>>>0)/4294967296);}
+function ri(a,b){return Math.floor(rng()*(b-a+1))+a;}
+function pick(a){return a[Math.floor(rng()*a.length)];}
+function chance(p){return rng()<p;}
+function maskAadhaar(){return `XXXX XXXX ${ri(1000,9999)}`;}
+function maskAcc(){return `XXXXXX${ri(1000,9999)}`;}
+function mobile(){return `${pick([6,7,8,9])}${ri(100,999)}${ri(10000,99999)}`;}
+function utr(){return `${pick(['SBIN','HDFC','ICIC','UTIB','PUNB','CNRB','BARB'])}${ri(1,9)}${ri(100000000,999999999)}`;}
+function rrn(){return String(ri(100000000000,999999999999));}
+function txId(pfx){return `${pfx}${new Date().getFullYear()}${ri(100000000,999999999)}`;}
+function ymd(off){const d=new Date();d.setDate(d.getDate()+off);return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`;}
+
+/* ===== REFERENCE DATA ===== */
+const CYCLE=new Date(); CYCLE.setHours(9,0,0,0);
+const TODAY_LABEL=fmtD(new Date());
+const BANKS=['State Bank of India','HDFC Bank','ICICI Bank','Punjab National Bank','Bank of Baroda','Canara Bank','Axis Bank','Union Bank','Kotak Mahindra','IndusInd Bank','Yes Bank','Bank of India'];
+const OPERATORS=['Airtel Prepaid','Jio Prepaid','Vi Prepaid','BSNL','Tata Play DTH','Dish TV','Airtel DTH','BSES Rajdhani','Tata Power DDL','UP Power Corp','Delhi Jal Board','Indraprastha Gas'];
+const CITIES=['New Delhi','Ghaziabad','Noida','Faridabad','Gurugram','Meerut','Agra','Kanpur','Lucknow','Sonipat','Bulandshahr','Aligarh','Mathura','Rohtak','Hapur'];
+const FNAMES=['Ramesh','Suresh','Pooja','Anil','Rekha','Vijay','Deepak','Sunita','Manoj','Kavita','Rajesh','Neha','Sanjay','Priya','Amit','Geeta','Mohit','Sarita','Rahul','Farhan','Imran','Kiran','Naveen','Preeti'];
+const LNAMES=['Kumar','Sharma','Verma','Gupta','Yadav','Singh','Chauhan','Aggarwal','Khan','Saini','Tyagi','Jain','Mishra','Pandey','Rana','Bansal'];
+const SHOPS=['Enterprises','Communication','Mobile Point','Digital Seva','Jan Kendra','Traders','Store','E-Mitra','Telecom','Online Services','CSC Point','Kirana & Recharge'];
+function person(){return pick(FNAMES)+' '+pick(LNAMES);}
+
+/* ===== STATE ===== */
+let RET=[], TXN=[], FILES=[], DISPUTES=[], AUDIT=[], FEED=[], LIVECOUNT=0;
+const SERVICES={
+  aeps:{name:'AePS',ic:'ic-aeps',glyph:'🏧',pfx:'AEP',settle:'T+1 · NPCI',partner:'NPCI Switch / Sponsor Bank'},
+  dmt:{name:'DMT',ic:'ic-dmt',glyph:'💸',pfx:'DMT',settle:'T+1 · IMPS/NEFT',partner:'Remitter Bank (IMPS/NEFT)'},
+  bbps:{name:'BBPS / Recharge',ic:'ic-bbps',glyph:'🧾',pfx:'BBP',settle:'72h dispute',partner:'Operator / BBPS Biller'},
+  qr:{name:'QR / UPI',ic:'ic-qr',glyph:'📲',pfx:'UPI',settle:'Same-day ×4',partner:'Settlement Bank (UPI MIS)'}
+};
+const EXC={
+  DEBIT_FAILED:{lab:'Debited but Failed',bg:'err',desc:'Customer account debited, transaction failed at our end. Bank reversal to be tracked.'},
+  FALSE_SUCCESS:{lab:'Failed here / Success at bank',bg:'err',desc:'Marked failed at our end but partner confirms money moved. Recovery needed — loss risk.'},
+  PENDING:{lab:'Pending / Deemed',bg:'warn',desc:'Awaiting T+1 settlement file confirmation from partner.'},
+  AMOUNT_MISMATCH:{lab:'Amount Mismatch',bg:'warn',desc:'Transaction present on both sides but value / charge differs.'},
+  DUPLICATE:{lab:'Duplicate Debit',bg:'err',desc:'Same transaction hit the wallet more than once.'},
+  CHARGE_MISMATCH:{lab:'Commission Mismatch',bg:'warn',desc:'Retailer / distributor / master split does not tally with rule.'}
+};
+const RES={
+  OPEN:{lab:'Open',bg:'gray'}, REVERSAL_RAISED:{lab:'Reversal Raised',bg:'info'},
+  RECOVERY_QUEUED:{lab:'Recovery Queued',bg:'pur'}, REFUNDED:{lab:'Refunded to Wallet',bg:'ok'},
+  RESOLVED:{lab:'Resolved',bg:'ok'}, WRITTEN_OFF:{lab:'Written Off',bg:'gray'}
+};
+
+/* ===== DATA GENERATION ===== */
+function genRetailers(){
+  const tiers=['Retailer','Retailer','Retailer','Retailer','Distributor','Distributor','Master'];
+  for(let i=0;i<46;i++){
+    RET.push({id:'RT'+(10480+i),name:pick(FNAMES)+' '+pick(SHOPS),owner:person(),city:pick(CITIES),
+      tier:pick(tiers),mobile:mobile(),kyc:chance(.9)?'Verified':'Pending',
+      opening:ri(2000,60000),loads:0,spends:0,refunds:0,closing:0,txns:0,active:chance(.95)});
+  }
+}
+function genTxns(){
+  const counts={aeps:120,dmt:78,bbps:104,qr:96}; const now=Date.now();
+  for(const sv in counts) for(let i=0;i<counts[sv];i++){
+    const ret=pick(RET.filter(r=>r.active)); TXN.push(makeTxn(sv,ret,new Date(now-ri(60,780)*60000)));
+  }
+  TXN.sort((a,b)=>b.ts-a.ts);
+  RET.forEach(r=>{r.loads=ri(1,6)*ri(2000,15000);});
+  TXN.forEach(t=>{const r=RET.find(x=>x.id===t.retailerId);if(!r)return;r.txns++;if(t.svcOk)r.spends+=t.amount;if(t.resolution==='REFUNDED')r.refunds+=t.amount;});
+  RET.forEach(r=>{r.closing=r.opening+r.loads-r.spends+r.refunds;});
+}
+function makeTxn(sv,ret,ts){
+  const S=SERVICES[sv]; let amount,cust={},partner,chargeRetailer,chargeCust=0;
+  if(sv==='aeps'){amount=pick([500,1000,1500,2000,2500,3000,5000,7000,10000]);partner=pick(BANKS);
+    cust={label:'Aadhaar',val:maskAadhaar(),bank:partner,acc:maskAcc(),mode:pick(['Cash Withdrawal','Cash Withdrawal','Cash Withdrawal','Balance Enquiry','Mini Statement']),rrn:rrn()};
+    chargeRetailer=+(amount*0.0045+2).toFixed(2);}
+  else if(sv==='dmt'){amount=pick([1000,2000,3000,4000,5000,7500,10000,15000,25000]);partner=pick(BANKS);
+    cust={label:'Beneficiary',val:person(),bank:partner,acc:maskAcc(),ifsc:pick(['SBIN','HDFC','ICIC','PUNB','UTIB'])+'0'+ri(100000,999999),mode:pick(['IMPS','IMPS','IMPS','NEFT']),utr:utr(),sender:mobile()};
+    chargeRetailer=+(Math.max(amount*0.005,5)).toFixed(2);chargeCust=+(amount*0.01).toFixed(2);}
+  else if(sv==='bbps'){amount=pick([149,199,239,299,349,399,479,599,666,799,999,1500,2000,3200]);partner=pick(OPERATORS);
+    cust={label:'Consumer',val:mobile(),operator:partner,mode:partner.includes('DTH')||partner.includes('Play')||partner.includes('Dish')?'DTH Recharge':partner.includes('Power')||partner.includes('BSES')||partner.includes('Jal')||partner.includes('Gas')?'Bill Payment':'Mobile Recharge',opref:'OP'+ri(1000000,9999999)};
+    chargeRetailer=+(amount*0.02).toFixed(2);}
+  else{amount=pick([100,250,340,500,750,999,1200,1800,2500,4000,5500,8000]);partner='Settlement Bank (Axis)';
+    cust={label:'Payer VPA',val:mobile()+'@'+pick(['ybl','oksbi','okhdfcbank','okaxis','paytm','ibl']),mode:'UPI Collect',rrn:rrn(),batch:pick(['Batch 09:30','Batch 13:00','Batch 16:30','Batch 20:00'])};
+    chargeRetailer=0;}
+  let svcOk=true,ourStatus='SUCCESS',partnerStatus='SUCCESS',exc=null,resolution=null,settleState;
+  const roll=rng();
+  if(roll<0.94)exc=null;
+  else if(roll<0.958)exc=(sv==='aeps'||sv==='dmt')?'DEBIT_FAILED':'FALSE_SUCCESS';
+  else if(roll<0.972)exc='PENDING';
+  else if(roll<0.983)exc='AMOUNT_MISMATCH';
+  else if(roll<0.992)exc=(sv==='bbps')?'FALSE_SUCCESS':'DUPLICATE';
+  else exc='DUPLICATE';
+  let amtPartner=amount;
+  if(exc==='DEBIT_FAILED'){ourStatus='FAILED';partnerStatus='DEBITED';svcOk=false;}
+  else if(exc==='FALSE_SUCCESS'){ourStatus='FAILED';partnerStatus='SUCCESS';svcOk=false;}
+  else if(exc==='PENDING'){ourStatus='PENDING';partnerStatus='AWAITED';svcOk=false;}
+  else if(exc==='AMOUNT_MISMATCH')amtPartner=amount+pick([1,2,-1,5,-2,10]);
+  if(sv==='qr')settleState=chance(.8)?'Settled':'In Batch';
+  else if(exc==='PENDING')settleState='Awaited (T+1)';
+  else settleState=chance(.85)?'Settled':'Processing';
+  if(exc)resolution='OPEN';
+  const master=+(chargeRetailer*0.15).toFixed(2), distributor=+(chargeRetailer*0.20).toFixed(2), retShare=+(chargeRetailer-master-distributor).toFixed(2);
+  return {id:txId(S.pfx),ref:S.pfx+'-'+rrn(),ts:new Date(ts),service:sv,retailerId:ret.id,retailerName:ret.name,city:ret.city,
+    amount,amtPartner,partner,cust,ourStatus,partnerStatus,svcOk,exc,resolution,settleState,charge:chargeRetailer,chargeCust,
+    split:{retailer:retShare,distributor,master},fileId:null,commOk:!chance(.06)};
+}
+function genFiles(){
+  const defs=[
+    {id:'NPCI-AEPS-'+ymd(-1),name:'NPCI AePS Settlement (RGCS)',partner:'NPCI / Sponsor Bank',svc:'aeps',window:'T+1',status:'Reconciled',recv:'06:12'},
+    {id:'NPCI-AEPS-'+ymd(0),name:'NPCI AePS Settlement (RGCS)',partner:'NPCI / Sponsor Bank',svc:'aeps',window:'T+1',status:'Awaited',recv:'—'},
+    {id:'BANK-DMT-'+ymd(-1),name:'IMPS/NEFT Response File',partner:'Remitter Bank',svc:'dmt',window:'T+1',status:'Reconciled',recv:'05:48'},
+    {id:'BANK-DMT-'+ymd(0),name:'IMPS/NEFT Response File',partner:'Remitter Bank',svc:'dmt',window:'T+1',status:'Processing',recv:'06:30'},
+    {id:'OPR-BBPS-'+ymd(0)+'-A',name:'Operator Settlement Report',partner:'BBPS / Operators',svc:'bbps',window:'Intraday',status:'Reconciled',recv:'11:05'},
+    {id:'OPR-BBPS-'+ymd(0)+'-B',name:'Operator Settlement Report',partner:'BBPS / Operators',svc:'bbps',window:'Intraday',status:'Processing',recv:'15:20'},
+    {id:'QR-MIS-'+ymd(0)+'-0930',name:'UPI Settlement MIS · Batch 09:30',partner:'Settlement Bank',svc:'qr',window:'Same-day',status:'Reconciled',recv:'09:44'},
+    {id:'QR-MIS-'+ymd(0)+'-1300',name:'UPI Settlement MIS · Batch 13:00',partner:'Settlement Bank',svc:'qr',window:'Same-day',status:'Reconciled',recv:'13:12'},
+    {id:'QR-MIS-'+ymd(0)+'-1630',name:'UPI Settlement MIS · Batch 16:30',partner:'Settlement Bank',svc:'qr',window:'Same-day',status:'Processing',recv:'16:38'},
+    {id:'QR-MIS-'+ymd(0)+'-2000',name:'UPI Settlement MIS · Batch 20:00',partner:'Settlement Bank',svc:'qr',window:'Same-day',status:'Awaited',recv:'—'}
+  ];
+  defs.forEach(f=>{const svTx=TXN.filter(t=>t.service===f.svc);const total=Math.max(8,Math.floor(svTx.length/(f.svc==='qr'?4:1)));
+    const unmatched=f.status==='Reconciled'?ri(1,4):(f.status==='Processing'?ri(3,7):0);
+    f.total=total;f.matched=total-unmatched;f.unmatched=unmatched;f.value=svTx.reduce((s,t)=>s+t.amount,0)/(f.svc==='qr'?4:1);FILES.push(f);});
+  TXN.forEach(t=>{const f=FILES.find(x=>x.svc===t.service&&x.status==='Reconciled');if(f)t.fileId=f.id;});
+}
+function genDisputes(){
+  const cands=TXN.filter(t=>t.exc==='DEBIT_FAILED'||t.exc==='FALSE_SUCCESS'||t.exc==='DUPLICATE');
+  const extra=TXN.filter(t=>t.service==='bbps'&&!t.exc).slice(0,6);
+  [...cands,...extra].slice(0,18).forEach((t,i)=>{
+    const raised=new Date(Date.now()-ri(2,70)*3600000);const slaHrs=72-((Date.now()-raised)/3600000);
+    let stage=pick(['Raised','Awaiting File','Confirmed – Refund','Under Recovery']);
+    if(t.exc==='DEBIT_FAILED')stage='Awaiting File'; if(!t.exc)stage=pick(['Confirmed – Refund','Rejected']);
+    DISPUTES.push({id:'DSP'+(50120+i),txId:t.id,service:t.service,retailerName:t.retailerName,amount:t.amount,
+      reason:pick(['Amount debited, service not availed','Recharge success but not received','Double debit reported','AePS payout not credited','Beneficiary not credited']),
+      raised,slaHrs,stage,channel:pick(['Retailer Portal','Customer Care','Auto-detected'])});
+  });
+}
+function genAudit(){
+  [['Recon cycle started','Engine','Auto 3-way match run for cycle '+TODAY_LABEL],
+   ['NPCI AePS file ingested','System','RGCS file NPCI-AEPS-'+ymd(-1)+' · 120 records parsed'],
+   ['Auto-match completed','Engine','94.1% matched · exceptions raised'],
+   ['UPI MIS Batch 09:30 reconciled','System','collections matched to bank settlement'],
+   ['Reversal raised','Recon Ops','AePS debit-failed reversal pushed to sponsor bank'],
+   ['Wallet refund released','Engine','Auto-refund on confirmed failure · DMT'],
+   ['Duplicate flagged','Engine','Idempotency guard caught repeat settlement webhook'],
+   ['Commission recomputed','Engine','Split re-verified for successful txns']]
+   .forEach((a,i,arr)=>AUDIT.push({ts:new Date(Date.now()-(arr.length-i)*ri(4,20)*60000),action:a[0],actor:a[1],detail:a[2]}));
+}
+function agg(){
+  const total=TXN.length, matched=TXN.filter(t=>!t.exc).length;
+  const exceptions=TXN.filter(t=>t.exc&&!['RESOLVED','REFUNDED','WRITTEN_OFF'].includes(t.resolution)).length;
+  const open=TXN.filter(t=>t.exc&&t.resolution==='OPEN').length;
+  const value=TXN.reduce((s,t)=>s+(t.svcOk?t.amount:0),0), rate=matched/total*100;
+  const byS={}; for(const sv in SERVICES){const l=TXN.filter(t=>t.service===sv);
+    byS[sv]={total:l.length,exc:l.filter(t=>t.exc&&t.resolution==='OPEN').length,matched:l.filter(t=>!t.exc).length,value:l.reduce((s,t)=>s+t.amount,0)};}
+  const buckets={}; for(const k in EXC)buckets[k]=TXN.filter(t=>t.exc===k&&t.resolution==='OPEN').length;
+  const stuck=TXN.filter(t=>t.exc&&t.resolution==='OPEN').reduce((s,t)=>s+t.amount,0);
+  return {total,matched,exceptions,open,value,rate,byS,buckets,stuck};
+}
+/*PART2*/
+const PAGES={}; let CURRENT='dashboard';
+function go(id){CURRENT=id;$$('.nav').forEach(n=>n.classList.toggle('active',n.dataset.go===id));
+  const fn=PAGES[id]||PAGES.dashboard;$('#main').innerHTML=`<div class="page on">${fn()}</div>`;$('#main').scrollTop=0;}
+function boot(){SEED=987654321;genRetailers();genTxns();genFiles();genDisputes();genAudit();genGST();
+  $('#footDate').textContent=TODAY_LABEL;$$('.nav').forEach(n=>n.onclick=()=>go(n.dataset.go));
+  refreshBadges();go('dashboard');startClock();startLive();
+  toast('Recon engine online','ok','Cycle '+TODAY_LABEL+' loaded · 3-way match ready');}
+function refreshBadges(){const a=agg();
+  $('#nvAeps').textContent=a.byS.aeps.exc;$('#nvDmt').textContent=a.byS.dmt.exc;$('#nvBbps').textContent=a.byS.bbps.exc;$('#nvQr').textContent=a.byS.qr.exc;
+  $('#nvExc').textContent=a.open;$('#nvDisp').textContent=DISPUTES.filter(d=>d.stage!=='Rejected'&&!d.stage.startsWith('Confirmed')).length;
+  $('#nvFiles').textContent=FILES.filter(f=>f.status!=='Reconciled').length;$('#nvLive').textContent=LIVECOUNT;$('#alertDot').textContent=a.open;
+  const g=$('#nvGst');if(g)g.textContent=GST_2B.filter(x=>x.status==='Mismatch'||x.status==='Missing in 2B'||x.status==='Missing in PR').length;}
+
+/* ===== SHARED RENDER HELPERS ===== */
+function svcTag(sv){const S=SERVICES[sv];return `<span class="svc-ic ${S.ic}">${S.name[0]}</span>`;}
+function statusBadge(t){if(!t.exc)return `<span class="bg ok">Matched</span>`;const e=EXC[t.exc];return `<span class="bg ${e.bg}">${e.lab}</span>`;}
+function resBadge(t){if(!t.resolution)return '';const r=RES[t.resolution];return `<span class="bg ${r.bg} plain">${r.lab}</span>`;}
+function txnRow(t){return `<tr onclick="openTxn('${t.id}')"><td class="mono">${t.ref}</td>
+  <td>${svcTag(t.service)} <span style="font-weight:600">${SERVICES[t.service].name}</span></td>
+  <td>${t.retailerName}<div class="dim" style="font-size:10.5px">${t.retailerId} · ${t.city}</div></td>
+  <td class="amt">${money(t.amount)}</td><td>${statusBadge(t)}</td>
+  <td>${resBadge(t)||'<span class="dim">—</span>'}</td><td class="dim mono">${fmtT(t.ts)}</td></tr>`;}
+function toolbar(scope){return `<div class="fbar"><div class="search"><input placeholder="Search ref / retailer / amount…" oninput="filterTable(this,'${scope}')"/></div>
+  <select onchange="filterCol(this,'${scope}',4)"><option value="">All statuses</option><option>Matched</option>${Object.values(EXC).map(e=>`<option>${e.lab}</option>`).join('')}</select></div>`;}
+function filterTable(inp,scope){const q=inp.value.toLowerCase();$$(scope+' tbody tr').forEach(tr=>{tr.style.display=tr.textContent.toLowerCase().includes(q)?'':'none';});}
+function filterCol(sel,scope,col){const v=sel.value.toLowerCase();$$(scope+' tbody tr').forEach(tr=>{const c=tr.children[col];tr.style.display=(!v||(c&&c.textContent.toLowerCase().includes(v)))?'':'none';});}
+function emptyRow(msg){return `<tr><td colspan="7"><div class="empty"><div class="ei">✓</div>${msg}</div></td></tr>`;}
+function fileBadge(s){const m={'Reconciled':'ok','Processing':'info','Awaited':'warn'};return `<span class="bg ${m[s]||'gray'}">${s}</span>`;}
+
+/* ===== DRAWER / MODAL / TOAST ===== */
+function openDrawer(html){$('#drawerContent').innerHTML=html;$('#drawer').classList.add('on');$('#scrim').classList.add('on');}
+function closeDrawer(){$('#drawer').classList.remove('on');$('#scrim').classList.remove('on');}
+function openModal(html){$('#modalBox').innerHTML=html;$('#modal').classList.add('on');}
+function closeModal(){$('#modal').classList.remove('on');}
+function toast(title,type='',detail=''){const ic={ok:'✓',err:'✕',warn:'⚠','':'ℹ'}[type]||'ℹ';
+  const el=document.createElement('div');el.className='toast '+type;
+  el.innerHTML=`<div class="ti">${ic}</div><div><div class="tt">${title}</div>${detail?`<div class="td">${detail}</div>`:''}</div>`;
+  $('#toasts').appendChild(el);setTimeout(()=>{el.style.opacity=0;el.style.transform='translateX(30px)';setTimeout(()=>el.remove(),300);},4200);}
+function logAudit(action,detail){AUDIT.push({ts:new Date(),action,actor:'Recon Ops',detail});}
+
+/* ===== TRANSACTION DETAIL DRAWER ===== */
+function labelize(k){return ({val:'Value',bank:'Bank',acc:'Account',ifsc:'IFSC',mode:'Mode',rrn:'RRN',utr:'UTR',sender:'Sender',operator:'Operator',opref:'Operator Ref',batch:'Batch'})[k]||k;}
+function buildTimeline(t){
+  const base=[{t:'Transaction initiated',d:fmtDT(t.ts)+' · '+t.retailerName,cls:'done'},{t:'Posted to real-time ledger',d:'Idempotent ledger entry created',cls:'done'}];
+  if(!t.exc){base.push({t:'Partner file received',d:t.fileId||SERVICES[t.service].partner,cls:'done'});base.push({t:'3-way matched',d:'Our system = partner = wallet · auto-closed',cls:'done'});}
+  else if(t.exc==='PENDING'){base.push({t:'Awaiting settlement file',d:SERVICES[t.service].settle+' · file not yet received',cls:'now'});base.push({t:'Match & resolve',d:'Pending partner confirmation',cls:''});}
+  else{base.push({t:'Exception raised',d:EXC[t.exc].lab+' · flagged by engine',cls:'done'});
+    if(t.resolution==='OPEN')base.push({t:'Awaiting resolution',d:'In '+EXC[t.exc].lab+' bucket',cls:'now'});
+    else base.push({t:RES[t.resolution].lab,d:'Actioned by Recon Ops',cls:'done'});}
+  return base.map(x=>`<div class="tl ${x.cls}"><div class="tlt">${x.t}</div><div class="tld">${x.d}</div></div>`).join('');
+}
+function openTxn(id){
+  const t=TXN.find(x=>x.id===id);if(!t)return;const S=SERVICES[t.service];
+  const ourOk=t.ourStatus==='SUCCESS', partOk=['SUCCESS','DEBITED','SETTLED'].includes(t.partnerStatus), walletOk=!(t.exc==='DUPLICATE'||t.exc==='DEBIT_FAILED'), wait=t.exc==='PENDING';
+  const m3cls=(ok,w)=>ok?'m-ok':(w?'m-wait':'m-bad'); const c=t.cust;
+  const custRows=Object.entries(c).filter(([k])=>k!=='label').map(([k,v])=>`<div class="m3row"><span>${labelize(k)}</span><span>${v}</span></div>`).join('');
+  openDrawer(`<div class="dr-h"><div><h2>${svcTag(t.service)} ${t.ref} ${t.exc?`<span class="flag">${EXC[t.exc].lab}</span>`:''}</h2>
+      <div class="sub">${S.name} · ${t.retailerName} (${t.retailerId}) · ${fmtDT(t.ts)}</div></div>
+      <button class="dr-x" onclick="closeDrawer()">✕</button></div>
+    <div class="dr-b">
+      <div class="dsec"><h4>Three-way match</h4><div class="match3">
+        <div class="m3 ${m3cls(ourOk)}"><div class="m3h">Our System <span class="m3tick">${ourOk?'✅':'❌'}</span></div>
+          <div class="m3row"><span>Status</span><span>${t.ourStatus}</span></div><div class="m3row"><span>Amount</span><span>${money(t.amount)}</span></div><div class="m3row"><span>Txn ID</span><span>${t.id.slice(-8)}</span></div></div>
+        <div class="m3 ${m3cls(partOk,wait)}"><div class="m3h">Partner File <span class="m3tick">${wait?'⏳':partOk?'✅':'❌'}</span></div>
+          <div class="m3row"><span>Status</span><span>${t.partnerStatus}</span></div><div class="m3row"><span>Amount</span><span>${wait?'—':money(t.amtPartner)}</span></div><div class="m3row"><span>Source</span><span>${S.partner.split(' ')[0]}</span></div></div>
+        <div class="m3 ${m3cls(walletOk)}"><div class="m3h">Wallet Ledger <span class="m3tick">${walletOk?'✅':'❌'}</span></div>
+          <div class="m3row"><span>Debit</span><span>${t.svcOk||t.exc==='DEBIT_FAILED'?money(t.amount):'—'}</span></div><div class="m3row"><span>Double?</span><span>${t.exc==='DUPLICATE'?'YES':'No'}</span></div><div class="m3row"><span>Reversal</span><span>${t.resolution==='REFUNDED'?money(t.amount):'—'}</span></div></div>
+      </div>
+      ${t.exc?`<div class="note"><span>⚠</span><div><b>${EXC[t.exc].lab}.</b> ${EXC[t.exc].desc}</div></div>`:`<div class="note green"><span>✓</span><div>All three sources agree. Transaction auto-matched and closed by the engine — no action needed.</div></div>`}</div>
+      <div class="dsec"><h4>Transaction detail</h4><div class="kv">
+        <div class="k">Service</div><div class="v">${S.name} · ${c.mode||''}</div><div class="k">Reference</div><div class="v">${t.ref}</div>
+        <div class="k">Amount</div><div class="v">${money(t.amount)}</div><div class="k">Retailer</div><div class="v">${t.retailerName} (${t.retailerId})</div>
+        <div class="k">Partner</div><div class="v">${t.partner}</div><div class="k">${c.label}</div><div class="v">${c.val}</div>
+        ${custRows}<div class="k">Settlement</div><div class="v">${t.settleState} · ${S.settle}</div><div class="k">Linked file</div><div class="v">${t.fileId||'Awaited'}</div></div></div>
+      <div class="dsec"><h4>Commission split ${t.commOk?'':'<span class="flag">Mismatch</span>'}</h4><div class="kv">
+        <div class="k">Total charge</div><div class="v">${money(t.charge)}</div><div class="k">Retailer share</div><div class="v">${money(t.split.retailer)}</div>
+        <div class="k">Distributor</div><div class="v">${money(t.split.distributor)}</div><div class="k">Master / Admin</div><div class="v">${money(t.split.master)}</div></div></div>
+      <div class="dsec"><h4>Recon timeline</h4><div class="timeline">${buildTimeline(t)}</div></div>
+    </div><div class="dr-f">${txnActions(t)}</div>`);
+}
+function txnActions(t){
+  if(!t.exc)return `<button class="btn ghost" onclick="closeDrawer()">Close</button>`;
+  if(t.resolution!=='OPEN')return `<span class="chip">Resolution: ${RES[t.resolution].lab}</span><button class="btn ghost" onclick="closeDrawer()">Close</button>`;
+  let btns='';
+  if(t.exc==='DEBIT_FAILED')btns=`<button class="btn" style="background:var(--blue);color:#fff;border:none" onclick="resolveTxn('${t.id}','REVERSAL_RAISED')">Raise bank reversal</button>`;
+  else if(t.exc==='FALSE_SUCCESS')btns=`<button class="btn" style="background:var(--purple);color:#fff;border:none" onclick="resolveTxn('${t.id}','RECOVERY_QUEUED')">Queue recovery</button>`;
+  else if(t.exc==='PENDING')btns=`<button class="btn" onclick="toast('Still awaiting file','warn','Cannot resolve until T+1 partner file arrives')">Awaiting file</button>`;
+  else if(t.exc==='DUPLICATE')btns=`<button class="btn ok" onclick="resolveTxn('${t.id}','REFUNDED')">Reverse duplicate → wallet</button>`;
+  else if(t.exc==='AMOUNT_MISMATCH')btns=`<button class="btn ok" onclick="resolveTxn('${t.id}','RESOLVED')">Accept & adjust</button>`;
+  return `<button class="btn red" onclick="resolveTxn('${t.id}','WRITTEN_OFF')">Write off</button>
+    <button class="btn ok" onclick="resolveTxn('${t.id}','REFUNDED')" ${t.exc==='PENDING'?'disabled':''}>Refund to wallet</button>${btns}`;
+}
+function resolveTxn(id,res){const t=TXN.find(x=>x.id===id);if(!t)return;
+  if(res==='REFUNDED'&&t.exc==='PENDING'){toast('Blocked by control rule','err','Refund can fire only after partner file confirms the failure');return;}
+  t.resolution=res;const r=RES[res];logAudit(r.lab,`${t.ref} · ${SERVICES[t.service].name} · ${money(t.amount)}`);
+  toast(r.lab,res==='WRITTEN_OFF'?'warn':'ok',`${t.ref} · ${money(t.amount)}`);closeDrawer();refreshBadges();go(CURRENT);}
+/*PART3*/
+/* ===== CONTROL TOWER ===== */
+PAGES.dashboard=function(){
+  const a=agg();
+  const donut=`<div class="donut" style="--p:${a.rate.toFixed(1)};--c:var(--green)"><div class="dc"><b>${a.rate.toFixed(1)}%</b><span>Auto-matched</span></div></div>`;
+  const legend=`<div class="legend">
+    <div class="leg"><span class="sw" style="background:var(--green)"></span>Matched<span class="lv">${num(a.matched)}</span></div>
+    <div class="leg"><span class="sw" style="background:var(--red)"></span>Exceptions<span class="lv">${num(a.exceptions)}</span></div>
+    <div class="leg"><span class="sw" style="background:var(--amber)"></span>Value stuck<span class="lv">${money0(a.stuck)}</span></div>
+    <div class="leg"><span class="sw" style="background:var(--blue)"></span>Total txns<span class="lv">${num(a.total)}</span></div></div>`;
+  const svcBars=Object.keys(SERVICES).map(sv=>{const s=a.byS[sv];const pct=s.matched/s.total*100;
+    return `<div class="barrow"><div class="bl">${svcTag(sv)} ${SERVICES[sv].name}</div>
+      <div class="bt"><div class="bf" style="width:${pct}%;background:${s.exc>0?'var(--amber)':'var(--green)'}"></div></div>
+      <div class="bv">${s.matched}/${s.total} ${s.exc>0?`· <span style="color:var(--red)">${s.exc} exc</span>`:''}</div></div>`;}).join('');
+  const bucketRows=Object.entries(a.buckets).filter(([k,v])=>v>0).map(([k,v])=>
+    `<div class="statpill" style="cursor:pointer" onclick="go('exceptions');setTimeout(()=>filterBucket('${k}'),60)">
+      <div class="sl">${EXC[k].lab}</div><div class="sv" style="color:var(--${EXC[k].bg==='err'?'red':EXC[k].bg==='warn'?'amber':'ink'})">${v}</div></div>`).join('');
+  const files=FILES.slice(0,6).map(f=>`<tr onclick="openFile('${f.id}')"><td><span class="mono">${f.id}</span></td>
+    <td>${f.name}</td><td>${fileBadge(f.status)}</td><td class="right mono">${f.status==='Awaited'?'—':f.matched+'/'+f.total}</td></tr>`).join('');
+  return `<div class="ph"><div><div class="crumb">Overview / Control Tower</div><h1>Reconciliation Control Tower</h1>
+    <p>Single source of truth across wallet, AePS, DMT, BBPS/Recharge and QR/UPI for cycle <b>${TODAY_LABEL}</b>.</p></div>
+    <div class="ph-actions"><button class="btn" onclick="go('reports')">📊 Reports</button><button class="btn pri" onclick="runReconNow()">⟳ Run reconciliation</button></div></div>
+  <div class="grid kpis" style="margin-bottom:14px">
+    <div class="kpi accent-blue"><div class="k-top"><span class="k-lab">Transactions today</span><span class="k-ic" style="background:var(--blue-l)">📦</span></div><div class="k-val">${num(a.total)}</div><div class="k-sub"><span class="trend up">▲ 6.2%</span> vs yesterday</div></div>
+    <div class="kpi accent-green"><div class="k-top"><span class="k-lab">Auto-match rate</span><span class="k-ic" style="background:var(--green-l)">✓</span></div><div class="k-val">${a.rate.toFixed(1)}<small>%</small></div><div class="k-sub"><span class="trend up">▲ 1.4%</span> engine improving</div></div>
+    <div class="kpi accent-red"><div class="k-top"><span class="k-lab">Open exceptions</span><span class="k-ic" style="background:var(--red-l)">⚠</span></div><div class="k-val">${a.open}</div><div class="k-sub">${money0(a.stuck)} value stuck</div></div>
+    <div class="kpi accent-amber"><div class="k-top"><span class="k-lab">Reconciled value</span><span class="k-ic" style="background:var(--amber-l)">₹</span></div><div class="k-val" style="font-size:22px">${money0(a.value)}</div><div class="k-sub">across all rails</div></div>
+    <div class="kpi accent-purple"><div class="k-top"><span class="k-lab">Open disputes</span><span class="k-ic" style="background:var(--purple-l)">🎫</span></div><div class="k-val">${DISPUTES.filter(d=>d.stage!=='Rejected').length}</div><div class="k-sub">72h SLA tracked</div></div></div>
+  <div class="cols c-2" style="margin-bottom:14px">
+    <div class="card"><div class="card-h"><h3>Reconciliation by rail</h3><span class="hint">matched / total</span></div>
+      <div class="card-b">${svcBars}<div style="margin-top:14px" class="pill-row">${bucketRows||'<div class="statpill"><div class="sl">Exceptions</div><div class="sv" style="color:var(--green)">All clear ✓</div></div>'}</div></div></div>
+    <div class="card"><div class="card-h"><h3>Match health</h3><span class="hint">this cycle</span></div><div class="card-b"><div class="mrate">${donut}${legend}</div></div></div></div>
+  <div class="cols c-2">
+    <div class="card"><div class="card-h"><h3>Wallet tie-out (platform)</h3><span class="hint">must balance to the paisa</span></div>
+      <div class="card-b">${walletEquation()}<div class="note blue" style="margin-top:12px"><span>ℹ</span><div>Refunds and reversals post to wallet <b>only after</b> the partner settlement file confirms the failure — the control rule that stops leakage.</div></div></div></div>
+    <div class="card"><div class="card-h"><h3>Settlement files</h3><a onclick="go('settlements')" style="font-size:11.5px;font-weight:600">View all →</a></div>
+      <div class="tbl-wrap" style="border:none"><table><thead><tr><th>File ID</th><th>Source</th><th>Status</th><th class="right">Matched</th></tr></thead><tbody>${files}</tbody></table></div></div></div>`;
+};
+function walletEquation(){
+  const opening=RET.reduce((s,r)=>s+r.opening,0),loads=RET.reduce((s,r)=>s+r.loads,0),spends=RET.reduce((s,r)=>s+r.spends,0),refunds=RET.reduce((s,r)=>s+r.refunds,0),closing=opening+loads-spends+refunds;
+  return `<div class="eq"><div class="eqb"><small>Opening</small><b>${money0(opening)}</b></div><span class="op">+</span>
+    <div class="eqb"><small>Loads</small><b>${money0(loads)}</b></div><span class="op">−</span>
+    <div class="eqb"><small>Spends</small><b>${money0(spends)}</b></div><span class="op">+</span>
+    <div class="eqb"><small>Refunds</small><b>${money0(refunds)}</b></div><span class="op">=</span>
+    <div class="eqb res"><small>Closing</small><b>${money0(closing)}</b></div><span class="bg ok" style="margin-left:6px">Tied ✓</span></div>`;
+}
+/* ===== LIVE FEED ===== */
+PAGES.livefeed=function(){
+  return `<div class="ph"><div><div class="crumb">Overview / Live Transactions</div><h1>Live Transaction Stream</h1>
+    <p>Real-time feed of transactions hitting the platform. Each is posted to the idempotent ledger and queued for 3-way match.</p></div>
+    <div class="ph-actions"><span class="env-pill"><span class="live-dot"></span>Streaming</span></div></div>
+    <div class="cols c-2e" style="margin-bottom:14px">
+      <div class="card"><div class="card-h"><h3>Incoming feed</h3><span class="hint">live</span></div>
+        <div class="card-b"><div class="feed" id="liveFeed">${FEED.map(fitem).join('')||'<div class="empty"><div class="ei">📡</div>Waiting for transactions…</div>'}</div></div></div>
+      <div class="card"><div class="card-h"><h3>Rolling match status</h3><span class="hint">auto-updates</span></div>
+        <div class="card-b" id="rollStatus">${rollStatus()}</div></div></div>
+    <div class="card"><div class="card-h"><h3>Recent postings (all rails)</h3></div>
+    <div class="tbl-wrap" style="border:none" id="recentTbl"><table><thead><tr><th>Reference</th><th>Rail</th><th>Retailer</th><th class="right">Amount</th><th>Recon</th><th>Resolution</th><th>Time</th></tr></thead>
+    <tbody>${TXN.slice(0,25).map(txnRow).join('')}</tbody></table></div></div>`;
+};
+function fitem(f){return `<div class="fitem"><span class="svc-ic ${SERVICES[f.service].ic}">${SERVICES[f.service].name[0]}</span>
+  <div class="fmeta"><div class="ft">${SERVICES[f.service].name} · ${f.retailerName}</div><div class="fs">${f.cust.mode||''} · ${f.ref}</div></div>
+  <div style="text-align:right"><div class="fa">${money(f.amount)}</div><div class="fs">${f.exc?`<span style="color:var(--red)">${EXC[f.exc].lab}</span>`:'<span style="color:var(--green)">matched</span>'}</div></div></div>`;}
+function rollStatus(){const a=agg();
+  return `<div class="pill-row">
+    <div class="statpill"><div class="sl">Matched (rolling)</div><div class="sv" style="color:var(--green)">${num(a.matched)}</div></div>
+    <div class="statpill"><div class="sl">In exception</div><div class="sv" style="color:var(--red)">${a.open}</div></div>
+    <div class="statpill"><div class="sl">Awaiting T+1</div><div class="sv" style="color:var(--amber)">${a.buckets.PENDING}</div></div></div>
+  <div style="margin-top:14px">${Object.keys(SERVICES).map(sv=>{const s=a.byS[sv];const p=s.matched/s.total*100;
+    return `<div class="barrow"><div class="bl">${SERVICES[sv].name}</div><div class="bt"><div class="bf" style="width:${p}%;background:var(--blue)"></div></div><div class="bv">${p.toFixed(0)}%</div></div>`;}).join('')}</div>`;}
+/* ===== PER-SERVICE RECON ===== */
+function svcBlurb(sv){return {
+  aeps:'Aadhaar-authenticated cash withdrawal, balance enquiry and mini-statement via Business Correspondents, routed through the NPCI switch. The tricky rail — debited-but-failed and deemed cases live here.',
+  dmt:'Domestic money transfer to beneficiaries over IMPS / NEFT. Failed transfers must return to wallet; late confirmations park as pending.',
+  bbps:'Mobile / DTH recharge and bill payments through BBPS and operators. Classic failure is "success but not received" — refunded inside 72 hours.',
+  qr:'UPI collections via QR & Sound Box, settling same-day in four batches. Reconciled against the bank settlement MIS, batch by batch.'}[sv];}
+function svcSpecificPanel(sv,list){
+  if(sv==='aeps'){const df=list.filter(t=>t.exc==='DEBIT_FAILED').length;
+    return `<div class="note" style="margin-bottom:14px"><span>🏧</span><div><b>Bank reversal tracking:</b> ${df} debited-but-failed case(s) awaiting sponsor-bank reversal. Engine raises and chases each until the bank reverses — no blind payout.</div></div>`;}
+  if(sv==='qr'){const batches=['09:30','13:00','16:30','20:00'];
+    return `<div class="card" style="margin-bottom:14px"><div class="card-h"><h3>Same-day settlement batches</h3><span class="hint">reconciled batch by batch</span></div>
+    <div class="card-b"><div class="pill-row" style="margin:0">${batches.map((b,i)=>{const st=i<2?'Reconciled':i===2?'Processing':'Awaited';const cl=i<2?'ok':i===2?'info':'warn';
+      return `<div class="statpill"><div class="sl">Batch ${b}</div><div class="sv" style="font-size:13px"><span class="bg ${cl}">${st}</span></div></div>`;}).join('')}</div></div></div>`;}
+  if(sv==='dmt'){const failed=list.filter(t=>t.exc==='FALSE_SUCCESS'||t.exc==='DEBIT_FAILED').length;
+    return `<div class="note green" style="margin-bottom:14px"><span>💸</span><div><b>Auto-refund on confirmed failure:</b> failed transfers return to the retailer wallet only after the bank IMPS/NEFT response confirms non-credit. ${failed} case(s) under review.</div></div>`;}
+  return `<div class="note" style="margin-bottom:14px"><span>🧾</span><div><b>72-hour dispute window:</b> "success but not received" cases auto-refund once the operator settlement report confirms the failure.</div></div>`;}
+function recPage(sv){
+  const S=SERVICES[sv];const a=agg();const s=a.byS[sv];const list=TXN.filter(t=>t.service===sv);
+  const exc=list.filter(t=>t.exc&&t.resolution==='OPEN');const scope='#tbl-'+sv;
+  return `<div class="ph"><div><div class="crumb">Reconciliation / ${S.name}</div><h1>${S.glyph} ${S.name} Reconciliation</h1>
+    <p>${svcBlurb(sv)} Settlement: <b>${S.settle}</b> · Partner: <b>${S.partner}</b>.</p></div>
+    <div class="ph-actions"><button class="btn" onclick="go('settlements')">🗂️ Settlement files</button><button class="btn pri" onclick="runReconNow('${sv}')">⟳ Match ${S.name}</button></div></div>
+  <div class="pill-row">
+    <div class="statpill"><div class="sl">Total</div><div class="sv">${s.total}</div></div>
+    <div class="statpill"><div class="sl">Matched</div><div class="sv" style="color:var(--green)">${s.matched}</div></div>
+    <div class="statpill"><div class="sl">Open exceptions</div><div class="sv" style="color:var(--red)">${s.exc}</div></div>
+    <div class="statpill"><div class="sl">Value</div><div class="sv" style="font-size:15px">${money0(s.value)}</div></div>
+    <div class="statpill"><div class="sl">Match rate</div><div class="sv" style="color:var(--blue)">${(s.matched/s.total*100).toFixed(1)}%</div></div></div>
+  ${svcSpecificPanel(sv,list)}
+  <div class="tabs"><div class="tab active" onclick="subTab(this,'${sv}-all')">All <span class="tcnt">${list.length}</span></div>
+    <div class="tab" onclick="subTab(this,'${sv}-exc')">Exceptions <span class="tcnt">${exc.length}</span></div>
+    <div class="tab" onclick="subTab(this,'${sv}-matched')">Matched <span class="tcnt">${s.matched}</span></div></div>
+  <div class="subpane on" id="${sv}-all">${toolbar(scope)}
+    <div class="tbl-wrap" id="tbl-${sv}"><table><thead><tr><th>Reference</th><th>Rail</th><th>Retailer</th><th class="right">Amount</th><th>Recon</th><th>Resolution</th><th>Time</th></tr></thead><tbody>${list.map(txnRow).join('')}</tbody></table></div></div>
+  <div class="subpane" id="${sv}-exc"><div class="tbl-wrap"><table><thead><tr><th>Reference</th><th>Rail</th><th>Retailer</th><th class="right">Amount</th><th>Recon</th><th>Resolution</th><th>Time</th></tr></thead><tbody>${exc.map(txnRow).join('')||emptyRow('No open exceptions on this rail ✓')}</tbody></table></div></div>
+  <div class="subpane" id="${sv}-matched"><div class="tbl-wrap"><table><thead><tr><th>Reference</th><th>Rail</th><th>Retailer</th><th class="right">Amount</th><th>Recon</th><th>Resolution</th><th>Time</th></tr></thead><tbody>${list.filter(t=>!t.exc).slice(0,60).map(txnRow).join('')}</tbody></table></div></div>`;
+}
+PAGES['rec-aeps']=()=>recPage('aeps');PAGES['rec-dmt']=()=>recPage('dmt');PAGES['rec-bbps']=()=>recPage('bbps');PAGES['rec-qr']=()=>recPage('qr');
+function subTab(el,id){el.parentElement.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');
+  const pane=document.getElementById(id);pane.parentElement.querySelectorAll('.subpane').forEach(p=>p.classList.remove('on'));pane.classList.add('on');}
+/* ===== WALLET LEDGER ===== */
+PAGES['rec-wallet']=function(){
+  const rows=RET.filter(r=>r.txns>0).sort((a,b)=>b.spends-a.spends).map(r=>{const tie=r.closing===(r.opening+r.loads-r.spends+r.refunds);
+    return `<tr onclick="openRetailer('${r.id}')"><td><span class="strong">${r.name}</span><div class="dim" style="font-size:10.5px">${r.id} · ${r.city}</div></td>
+      <td><span class="chip">${r.tier}</span></td><td class="amt">${money(r.opening)}</td><td class="amt" style="color:var(--green)">+${money(r.loads)}</td>
+      <td class="amt" style="color:var(--red)">−${money(r.spends)}</td><td class="amt" style="color:var(--blue)">+${money(r.refunds)}</td>
+      <td class="amt strong">${money(r.closing)}</td><td>${tie?'<span class="bg ok">Tied</span>':'<span class="bg err">Break</span>'}</td></tr>`;}).join('');
+  return `<div class="ph"><div><div class="crumb">Reconciliation / Wallet Ledger</div><h1>👛 Wallet & Ledger Reconciliation</h1>
+    <p>The master check. Every retailer's prepaid wallet must tie out to the paisa: opening + loads − spends + refunds = closing.</p></div>
+    <div class="ph-actions"><button class="btn" onclick="toast('Ledger export queued','ok','CSV in Reports')">⬇ Export ledger</button><button class="btn pri" onclick="runReconNow('wallet')">⟳ Re-tie ledger</button></div></div>
+  <div class="card" style="margin-bottom:14px"><div class="card-h"><h3>Platform-level tie-out</h3><span class="hint">cycle ${TODAY_LABEL}</span></div>
+    <div class="card-b">${walletEquation()}<div class="note green" style="margin-top:12px"><span>✓</span><div>Idempotent ledger: even if a "settled" webhook arrives multiple times, it is recorded once — this prevents double-counting and duplicate debits.</div></div></div></div>
+  <div class="fbar"><div class="search"><input placeholder="Search retailer…" oninput="filterTable(this,'#walTbl')"/></div></div>
+  <div class="tbl-wrap" id="walTbl"><table><thead><tr><th>Retailer</th><th>Tier</th><th class="right">Opening</th><th class="right">Loads</th><th class="right">Spends</th><th class="right">Refunds</th><th class="right">Closing</th><th>Tie-out</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+};
+function openRetailer(id){const r=RET.find(x=>x.id===id);const rt=TXN.filter(t=>t.retailerId===id);const exc=rt.filter(t=>t.exc&&t.resolution==='OPEN');
+  openDrawer(`<div class="dr-h"><div><h2>${r.name}</h2><div class="sub">${r.id} · ${r.tier} · ${r.city} · ${r.mobile}</div></div><button class="dr-x" onclick="closeDrawer()">✕</button></div>
+    <div class="dr-b"><div class="dsec"><h4>Wallet tie-out</h4>
+      <div class="eq"><div class="eqb"><small>Opening</small><b>${money0(r.opening)}</b></div><span class="op">+</span>
+      <div class="eqb"><small>Loads</small><b>${money0(r.loads)}</b></div><span class="op">−</span><div class="eqb"><small>Spends</small><b>${money0(r.spends)}</b></div><span class="op">+</span>
+      <div class="eqb"><small>Refunds</small><b>${money0(r.refunds)}</b></div><span class="op">=</span><div class="eqb res"><small>Closing</small><b>${money0(r.closing)}</b></div></div></div>
+      <div class="dsec"><h4>Profile</h4><div class="kv"><div class="k">Owner</div><div class="v">${r.owner}</div><div class="k">KYC</div><div class="v">${r.kyc}</div>
+        <div class="k">Transactions</div><div class="v">${r.txns}</div><div class="k">Open exceptions</div><div class="v">${exc.length}</div></div></div>
+      <div class="dsec"><h4>Recent transactions</h4><div class="tbl-wrap"><table><thead><tr><th>Ref</th><th>Rail</th><th class="right">Amt</th><th>Recon</th></tr></thead>
+      <tbody>${rt.slice(0,12).map(t=>`<tr onclick="openTxn('${t.id}')"><td class="mono">${t.ref}</td><td>${SERVICES[t.service].name}</td><td class="amt">${money(t.amount)}</td><td>${statusBadge(t)}</td></tr>`).join('')}</tbody></table></div></div></div>
+    <div class="dr-f"><button class="btn ghost" onclick="closeDrawer()">Close</button><button class="btn pri" onclick="toast('Statement sent','ok','Wallet statement emailed to retailer')">Send statement</button></div>`);}
+/*PART4*/
+/* ===== COMMISSION ===== */
+PAGES['rec-comm']=function(){
+  const ok=TXN.filter(t=>t.svcOk);const mis=ok.filter(t=>!t.commOk);
+  const totCharge=ok.reduce((s,t)=>s+t.charge,0),ret=ok.reduce((s,t)=>s+t.split.retailer,0),dist=ok.reduce((s,t)=>s+t.split.distributor,0),mast=ok.reduce((s,t)=>s+t.split.master,0);
+  const rows=ok.slice(0,50).map(t=>`<tr onclick="openTxn('${t.id}')"><td class="mono">${t.ref}</td><td>${SERVICES[t.service].name}</td><td>${t.retailerName}</td>
+    <td class="amt">${money(t.charge)}</td><td class="amt">${money(t.split.retailer)}</td><td class="amt">${money(t.split.distributor)}</td><td class="amt">${money(t.split.master)}</td>
+    <td>${t.commOk?'<span class="bg ok">Tallied</span>':'<span class="bg warn">Mismatch</span>'}</td></tr>`).join('');
+  return `<div class="ph"><div><div class="crumb">Reconciliation / Commission</div><h1>🪙 Commission & Margin Reconciliation</h1>
+    <p>Recomputes the retailer → distributor → master split on every successful transaction and flags any over/under-payment, protecting Shadval's own margin.</p></div>
+    <div class="ph-actions"><button class="btn pri" onclick="runReconNow('comm')">⟳ Recompute splits</button></div></div>
+  <div class="pill-row">
+    <div class="statpill"><div class="sl">Chargeable txns</div><div class="sv">${ok.length}</div></div>
+    <div class="statpill"><div class="sl">Total commission</div><div class="sv" style="font-size:15px">${money0(totCharge)}</div></div>
+    <div class="statpill"><div class="sl">Retailer payout</div><div class="sv" style="font-size:15px;color:var(--green)">${money0(ret)}</div></div>
+    <div class="statpill"><div class="sl">Distributor</div><div class="sv" style="font-size:15px">${money0(dist)}</div></div>
+    <div class="statpill"><div class="sl">Master / Shadval</div><div class="sv" style="font-size:15px;color:var(--blue)">${money0(mast)}</div></div>
+    <div class="statpill"><div class="sl">Mismatches</div><div class="sv" style="color:var(--amber)">${mis.length}</div></div></div>
+  ${mis.length?`<div class="note"><span>⚠</span><div><b>${mis.length} split mismatch(es)</b> found — recomputed values differ from booked payout. Review before distributor payout run.</div></div>`:''}
+  <div class="tbl-wrap" style="margin-top:14px"><table><thead><tr><th>Reference</th><th>Rail</th><th>Retailer</th><th class="right">Total charge</th><th class="right">Retailer</th><th class="right">Distributor</th><th class="right">Master</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+};
+/* ===== EXCEPTIONS ===== */
+PAGES.exceptions=function(){
+  const open=TXN.filter(t=>t.exc&&t.resolution==='OPEN');
+  const bucketCards=Object.entries(EXC).map(([k,e])=>{const n=TXN.filter(t=>t.exc===k&&t.resolution==='OPEN').length;const val=TXN.filter(t=>t.exc===k&&t.resolution==='OPEN').reduce((s,t)=>s+t.amount,0);
+    return `<div class="statpill" style="cursor:pointer;border-left:3px solid var(--${e.bg==='err'?'red':e.bg==='warn'?'amber':'blue'})" onclick="filterBucket('${k}')">
+      <div class="sl">${e.lab}</div><div class="sv">${n} <span style="font-size:11px;font-weight:600;color:var(--muted)">· ${money0(val)}</span></div></div>`;}).join('');
+  return `<div class="ph"><div><div class="crumb">Operations / Exceptions</div><h1>⚠️ Exception Workbench</h1>
+    <p>Every unmatched transaction, sorted into buckets by failure type. Work only these — the matched majority is already closed. Click a bucket to filter.</p></div>
+    <div class="ph-actions"><button class="btn" onclick="bulkResolve()">⚡ Auto-resolve confirmed</button></div></div>
+  <div class="pill-row">${bucketCards}</div>
+  <div class="fbar" style="margin-top:6px"><div class="search"><input placeholder="Search exceptions…" oninput="filterTable(this,'#excTbl')"/></div>
+    <div class="seg" id="excSeg"><button class="on" onclick="filterBucket('')">All</button>${Object.entries(EXC).map(([k,e])=>`<button onclick="filterBucket('${k}')">${e.lab.split(' ')[0]}</button>`).join('')}</div></div>
+  <div class="tbl-wrap" id="excTbl"><table><thead><tr><th>Reference</th><th>Rail</th><th>Retailer</th><th class="right">Amount</th><th>Exception</th><th>Settlement</th><th>Time</th></tr></thead>
+  <tbody id="excBody">${open.map(excRow).join('')||emptyRow('No open exceptions — everything reconciled ✓')}</tbody></table></div>`;
+};
+function excRow(t){return `<tr onclick="openTxn('${t.id}')" data-b="${t.exc}"><td class="mono">${t.ref}</td><td>${svcTag(t.service)} ${SERVICES[t.service].name}</td>
+  <td>${t.retailerName}<div class="dim" style="font-size:10.5px">${t.city}</div></td><td class="amt">${money(t.amount)}</td><td>${statusBadge(t)}</td>
+  <td class="dim">${t.settleState}</td><td class="dim mono">${timeAgo(t.ts)}</td></tr>`;}
+function filterBucket(k){const seg=$('#excSeg');if(seg){$$('#excSeg button').forEach(b=>b.classList.remove('on'));
+  const btn=[...$$('#excSeg button')].find(b=>(k===''&&b.textContent==='All')||(b.getAttribute('onclick')||'').includes("'"+k+"'"));if(btn)btn.classList.add('on');}
+  $$('#excBody tr').forEach(tr=>{tr.style.display=(!k||tr.dataset.b===k)?'':'none';});}
+function bulkResolve(){const conf=TXN.filter(t=>t.resolution==='OPEN'&&(t.exc==='DUPLICATE'||t.exc==='AMOUNT_MISMATCH'));
+  if(!conf.length){toast('Nothing to auto-resolve','warn','No confirmed-failure exceptions in queue');return;}
+  conf.forEach(t=>{t.resolution=t.exc==='DUPLICATE'?'REFUNDED':'RESOLVED';});
+  logAudit('Bulk auto-resolve',`${conf.length} confirmed exceptions cleared by engine`);
+  toast('Auto-resolved '+conf.length+' exceptions','ok','Confirmed duplicates refunded, mismatches adjusted');refreshBadges();go('exceptions');}
+/* ===== DISPUTES ===== */
+PAGES.disputes=function(){
+  const rows=DISPUTES.map(d=>{const cl=d.slaHrs<0?'sla-crit':d.slaHrs<12?'sla-warn':'sla-ok';const sla=d.slaHrs<0?'Breached':Math.floor(d.slaHrs)+'h left';
+    const stg={'Raised':'gray','Awaiting File':'warn','Confirmed – Refund':'ok','Under Recovery':'pur','Rejected':'err','Closed':'ok'}[d.stage]||'gray';
+    return `<tr onclick="openDispute('${d.id}')"><td class="mono">${d.id}</td><td>${SERVICES[d.service].name}</td>
+      <td>${d.reason}<div class="dim" style="font-size:10.5px">${d.retailerName} · ${d.channel}</div></td><td class="amt">${money(d.amount)}</td>
+      <td><span class="bg ${stg}">${d.stage}</span></td><td class="right"><span class="sla-clock ${cl}">${sla}</span></td></tr>`;}).join('');
+  const breached=DISPUTES.filter(d=>d.slaHrs<0).length;
+  return `<div class="ph"><div><div class="crumb">Operations / Disputes & Refunds</div><h1>🎫 Disputes & Refund Automation</h1>
+    <p>Retailer / customer disputes tracked against the 72-hour SLA. Refunds fire automatically once the partner settlement file confirms the failure.</p></div>
+    <div class="ph-actions"><button class="btn pri" onclick="autoRefund()">⚡ Run auto-refund</button></div></div>
+  <div class="pill-row">
+    <div class="statpill"><div class="sl">Open disputes</div><div class="sv">${DISPUTES.filter(d=>d.stage!=='Rejected'&&d.stage!=='Closed').length}</div></div>
+    <div class="statpill"><div class="sl">Awaiting file</div><div class="sv" style="color:var(--amber)">${DISPUTES.filter(d=>d.stage==='Awaiting File').length}</div></div>
+    <div class="statpill"><div class="sl">Ready to refund</div><div class="sv" style="color:var(--green)">${DISPUTES.filter(d=>d.stage==='Confirmed – Refund').length}</div></div>
+    <div class="statpill"><div class="sl">SLA breached</div><div class="sv" style="color:var(--red)">${breached}</div></div></div>
+  <div class="note blue"><span>⏱</span><div>The dispute clock runs against Shadval's committed <b>72-hour</b> window. Under 12h left is flagged amber; breaches turn red.</div></div>
+  <div class="tbl-wrap" style="margin-top:14px"><table><thead><tr><th>Dispute ID</th><th>Rail</th><th>Reason</th><th class="right">Amount</th><th>Stage</th><th class="right">SLA</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+};
+function openDispute(id){const d=DISPUTES.find(x=>x.id===id);const cl=d.slaHrs<0?'sla-crit':d.slaHrs<12?'sla-warn':'sla-ok';
+  const stages=['Raised','Awaiting File','Confirmed – Refund','Closed'];const cur=Math.max(0,stages.indexOf(d.stage));
+  openDrawer(`<div class="dr-h"><div><h2>${d.id}</h2><div class="sub">${SERVICES[d.service].name} · ${d.retailerName} · raised ${timeAgo(d.raised)}</div></div><button class="dr-x" onclick="closeDrawer()">✕</button></div>
+    <div class="dr-b"><div class="dsec"><h4>Dispute</h4><div class="kv">
+      <div class="k">Reason</div><div class="v">${d.reason}</div><div class="k">Amount</div><div class="v">${money(d.amount)}</div>
+      <div class="k">Channel</div><div class="v">${d.channel}</div><div class="k">Linked txn</div><div class="v">${d.txId}</div>
+      <div class="k">SLA remaining</div><div class="v"><span class="sla-clock ${cl}">${d.slaHrs<0?'BREACHED':Math.floor(d.slaHrs)+' hours'}</span></div></div></div>
+      <div class="dsec"><h4>Resolution journey</h4><div class="timeline">
+        <div class="tl done"><div class="tlt">Dispute raised</div><div class="tld">${fmtDT(d.raised)} · ${d.channel}</div></div>
+        <div class="tl ${cur>=1?'done':'now'}"><div class="tlt">Awaiting settlement file</div><div class="tld">${SERVICES[d.service].settle} partner confirmation</div></div>
+        <div class="tl ${cur>=2?'done':cur===1?'now':''}"><div class="tlt">Failure confirmed by partner</div><div class="tld">Golden rule: refund only after this step</div></div>
+        <div class="tl ${d.stage.startsWith('Confirmed')||d.stage==='Closed'?'done':''}"><div class="tlt">Auto-refund to wallet</div><div class="tld">Within 72-hour window</div></div></div></div>
+      <div class="note ${d.stage==='Awaiting File'?'':'green'}"><span>${d.stage==='Awaiting File'?'⏳':'✓'}</span><div>${d.stage==='Awaiting File'?'Refund is on hold until the partner file confirms the failure. This protects Shadval from refunding a transaction that actually went through.':'Ready for auto-refund — partner file confirms the failure.'}</div></div></div>
+    <div class="dr-f"><button class="btn ghost" onclick="closeDrawer()">Close</button><button class="btn red" onclick="dispAction('${id}','reject')">Reject</button>
+      <button class="btn ok" onclick="dispAction('${id}','refund')" ${d.stage==='Awaiting File'?'disabled':''}>Refund to wallet</button></div>`);}
+function dispAction(id,act){const d=DISPUTES.find(x=>x.id===id);
+  if(act==='refund'){if(d.stage==='Awaiting File'){toast('Blocked by control rule','err','Cannot refund until partner file confirms failure');return;}
+    d.stage='Closed';const t=TXN.find(x=>x.id===d.txId);if(t)t.resolution='REFUNDED';
+    logAudit('Dispute refund released',`${d.id} · ${money(d.amount)} to wallet`);toast('Refund released','ok',`${d.id} · ${money(d.amount)} credited to wallet`);}
+  else{d.stage='Rejected';logAudit('Dispute rejected',d.id);toast('Dispute rejected','warn',d.id);}
+  closeDrawer();refreshBadges();go('disputes');}
+function autoRefund(){const ready=DISPUTES.filter(d=>d.stage==='Confirmed – Refund');
+  if(!ready.length){toast('No disputes ready','warn','All open disputes still awaiting partner file confirmation');return;}
+  ready.forEach(d=>{const t=TXN.find(x=>x.id===d.txId);if(t)t.resolution='REFUNDED';d.stage='Closed';});
+  logAudit('Auto-refund run',`${ready.length} confirmed disputes refunded to wallet`);toast('Auto-refunded '+ready.length+' disputes','ok','All confirmed failures credited to wallets');refreshBadges();go('disputes');}
+/* ===== SETTLEMENT FILES ===== */
+PAGES.settlements=function(){
+  const rows=FILES.map(f=>`<tr onclick="openFile('${f.id}')"><td class="mono">${f.id}</td><td>${f.name}<div class="dim" style="font-size:10.5px">${f.partner}</div></td>
+    <td>${svcTag(f.svc)} ${SERVICES[f.svc].name}</td><td><span class="chip">${f.window}</span></td><td>${fileBadge(f.status)}</td><td class="dim mono">${f.recv}</td>
+    <td class="right mono">${f.status==='Awaited'?'—':f.matched+'/'+f.total}</td><td class="amt">${money0(f.value)}</td></tr>`).join('');
+  return `<div class="ph"><div><div class="crumb">Operations / Settlement Files</div><h1>🗂️ Settlement File Ingestion</h1>
+    <p>Partner files pulled automatically — NPCI (AePS), bank IMPS/NEFT (DMT), operator reports (BBPS) and the UPI settlement MIS (QR). Nothing is final until the file lands.</p></div>
+    <div class="ph-actions"><button class="btn" onclick="uploadFile()">⬆ Upload file manually</button><button class="btn pri" onclick="pullFiles()">⟳ Pull latest files</button></div></div>
+  <div class="pill-row">
+    <div class="statpill"><div class="sl">Files today</div><div class="sv">${FILES.length}</div></div>
+    <div class="statpill"><div class="sl">Reconciled</div><div class="sv" style="color:var(--green)">${FILES.filter(f=>f.status==='Reconciled').length}</div></div>
+    <div class="statpill"><div class="sl">Processing</div><div class="sv" style="color:var(--blue)">${FILES.filter(f=>f.status==='Processing').length}</div></div>
+    <div class="statpill"><div class="sl">Awaited</div><div class="sv" style="color:var(--amber)">${FILES.filter(f=>f.status==='Awaited').length}</div></div></div>
+  <div class="tbl-wrap" style="margin-top:14px"><table><thead><tr><th>File ID</th><th>File</th><th>Rail</th><th>Window</th><th>Status</th><th>Received</th><th class="right">Matched</th><th class="right">Value</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+};
+function openFile(id){const f=FILES.find(x=>x.id===id);if(!f)return;const linked=TXN.filter(t=>t.fileId===id).slice(0,10);
+  openDrawer(`<div class="dr-h"><div><h2>${f.id}</h2><div class="sub">${f.name} · ${f.partner}</div></div><button class="dr-x" onclick="closeDrawer()">✕</button></div>
+    <div class="dr-b"><div class="dsec"><h4>File summary</h4><div class="kv">
+      <div class="k">Rail</div><div class="v">${SERVICES[f.svc].name}</div><div class="k">Window</div><div class="v">${f.window}</div>
+      <div class="k">Status</div><div class="v">${f.status}</div><div class="k">Received</div><div class="v">${f.recv}</div>
+      <div class="k">Records</div><div class="v">${f.status==='Awaited'?'—':f.total}</div><div class="k">Matched</div><div class="v">${f.status==='Awaited'?'—':f.matched}</div>
+      <div class="k">Unmatched</div><div class="v">${f.status==='Awaited'?'—':f.unmatched}</div><div class="k">File value</div><div class="v">${money(f.value)}</div></div></div>
+      ${f.status==='Awaited'?`<div class="note"><span>⏳</span><div>File not yet received. All transactions on this rail for the window stay in <b>Pending / Deemed</b> until it arrives.</div></div>`:
+      `<div class="dsec"><h4>Matched records (sample)</h4><div class="progline"><i style="width:${f.matched/f.total*100}%"></i></div>
+      <div style="font-size:11.5px;color:var(--muted);margin:6px 0 12px">${f.matched} of ${f.total} auto-matched (${(f.matched/f.total*100).toFixed(1)}%)</div>
+      <div class="tbl-wrap"><table><thead><tr><th>Ref</th><th class="right">Amount</th><th>Recon</th></tr></thead>
+      <tbody>${linked.map(t=>`<tr onclick="openTxn('${t.id}')"><td class="mono">${t.ref}</td><td class="amt">${money(t.amount)}</td><td>${statusBadge(t)}</td></tr>`).join('')||'<tr><td colspan=3 class=dim>—</td></tr>'}</tbody></table></div></div>`}</div>
+    <div class="dr-f"><button class="btn ghost" onclick="closeDrawer()">Close</button>${f.status!=='Reconciled'?`<button class="btn pri" onclick="reconFile('${id}')">Reconcile file now</button>`:'<span class="chip">✓ Reconciled</span>'}</div>`);}
+function reconFile(id){const f=FILES.find(x=>x.id===id);if(f.status==='Awaited'){toast('File not received','err','Cannot reconcile — awaiting partner file');return;}
+  f.status='Reconciled';f.unmatched=Math.max(0,f.unmatched-2);f.matched=f.total-f.unmatched;logAudit('File reconciled',id);toast('File reconciled','ok',id+' · matched to ledger');closeDrawer();refreshBadges();go('settlements');}
+function pullFiles(){const aw=FILES.filter(f=>f.status==='Awaited');if(aw.length){aw[0].status='Processing';aw[0].recv=fmtT(new Date()).slice(0,5);toast('File pulled','ok',aw[0].id+' now processing');}else toast('All files pulled','ok','No pending files at partners');refreshBadges();go('settlements');}
+function uploadFile(){openModal(`<div class="mh"><h3>Upload settlement file</h3><button class="dr-x" onclick="closeModal()">✕</button></div>
+  <div class="mb"><div class="field"><label>Rail</label><select><option>AePS · NPCI RGCS</option><option>DMT · IMPS/NEFT response</option><option>BBPS · Operator report</option><option>QR · UPI settlement MIS</option></select></div>
+  <div class="field"><label>File</label><input value="settlement_${ymd(0)}.csv" readonly/></div>
+  <div class="note blue"><span>ℹ</span><div>The engine will parse, normalise column formats and run 3-way match against the real-time ledger.</div></div></div>
+  <div class="mf"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn pri" onclick="closeModal();toast('File ingested','ok','Parsed & queued for 3-way match')">Ingest & match</button></div>`);}
+/* ===== RETAILERS ===== */
+PAGES.retailers=function(){
+  const rows=RET.map(r=>`<tr onclick="openRetailer('${r.id}')"><td><span class="strong">${r.name}</span><div class="dim" style="font-size:10.5px">${r.owner}</div></td>
+    <td class="mono">${r.id}</td><td><span class="chip">${r.tier}</span></td><td>${r.city}</td>
+    <td>${r.kyc==='Verified'?'<span class="bg ok">Verified</span>':'<span class="bg warn">Pending</span>'}</td>
+    <td class="right">${r.txns}</td><td class="amt">${money(r.closing)}</td><td>${r.active?'<span class="bg ok plain">Active</span>':'<span class="bg gray plain">Inactive</span>'}</td></tr>`).join('');
+  return `<div class="ph"><div><div class="crumb">Operations / Retailers</div><h1>🏪 Retailers & Merchants</h1>
+    <p>Every retailer and distributor on the platform, with live wallet position and reconciliation exposure.</p></div></div>
+  <div class="fbar"><div class="search"><input placeholder="Search retailer / city…" oninput="filterTable(this,'#retTbl')"/></div></div>
+  <div class="tbl-wrap" id="retTbl"><table><thead><tr><th>Retailer</th><th>ID</th><th>Tier</th><th>City</th><th>KYC</th><th class="right">Txns</th><th class="right">Wallet</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+};
+/* ===== REPORTS ===== */
+PAGES.reports=function(){const a=agg();
+  const reps=[['Daily reconciliation summary','End-of-cycle match rate, exceptions and value stuck','aeps'],['AePS settlement register','NPCI RGCS matched vs unmatched with reversal tracking','aeps'],
+    ['DMT failed-transfer report','All failed/pending transfers and refund status','dmt'],['BBPS dispute & refund MIS','72-hour dispute ageing and refund confirmations','bbps'],
+    ['UPI batch settlement report','Batch-wise collection vs bank settlement','qr'],['Wallet ledger tie-out','Per-retailer opening→closing with break flags','wallet'],
+    ['Commission payout sheet','Retailer/distributor/master split for payout run','comm'],['Exception ageing report','Open items by bucket and age','aeps']];
+  return `<div class="ph"><div><div class="crumb">Insight / Reports & MIS</div><h1>📊 Reports & MIS</h1><p>Downloadable reconciliation reports for finance, operations and audit.</p></div></div>
+  <div class="cols c-2e" style="margin-bottom:14px">
+    <div class="card"><div class="card-h"><h3>Cycle snapshot · ${TODAY_LABEL}</h3></div><div class="card-b">
+      <div class="pill-row" style="margin:0">
+        <div class="statpill"><div class="sl">Match rate</div><div class="sv" style="color:var(--green)">${a.rate.toFixed(1)}%</div></div>
+        <div class="statpill"><div class="sl">Exceptions</div><div class="sv" style="color:var(--red)">${a.open}</div></div>
+        <div class="statpill"><div class="sl">Value reconciled</div><div class="sv" style="font-size:14px">${money0(a.value)}</div></div></div>
+      <div style="margin-top:14px">${Object.keys(SERVICES).map(sv=>{const s=a.byS[sv];const p=s.matched/s.total*100;
+        return `<div class="barrow"><div class="bl">${SERVICES[sv].name}</div><div class="bt"><div class="bf" style="width:${p}%;background:var(--blue)"></div></div><div class="bv">${p.toFixed(1)}%</div></div>`;}).join('')}</div></div></div>
+    <div class="card"><div class="card-h"><h3>7-day match trend</h3></div><div class="card-b">
+      <div class="mini-bars" style="height:120px">${[91,92.5,93,92,94.2,93.6,a.rate].map((v,i)=>`<i class="${i===6?'hi':''}" style="height:${(v-88)*8}%" title="${v.toFixed?v.toFixed(1):v}%"></i>`).join('')}</div>
+      <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-top:6px">${['Mon','Tue','Wed','Thu','Fri','Sat','Today'].map(d=>`<span>${d}</span>`).join('')}</div></div></div></div>
+  <div class="card"><div class="card-h"><h3>Standard reports</h3><span class="hint">click to generate</span></div>
+  <div class="tbl-wrap" style="border:none"><table><thead><tr><th>Report</th><th>Description</th><th>Rail</th><th class="right">Action</th></tr></thead>
+  <tbody>${reps.map(r=>`<tr><td class="strong">${r[0]}</td><td class="dim">${r[1]}</td><td>${r[2]==='wallet'?'Wallet':r[2]==='comm'?'Commission':SERVICES[r[2]].name}</td>
+  <td class="right"><button class="btn sm" onclick="event.stopPropagation();toast('Generating report','ok','${r[0]} · CSV export queued')">⬇ Generate</button></td></tr>`).join('')}</tbody></table></div></div>`;
+};
+/* ===== MATCH RULES ===== */
+PAGES.rules=function(){
+  const rules=[['Exact match','Reference + amount + date align across our system, partner file and wallet','On','ok'],
+    ['Fuzzy match','Tolerate T+1 posting lag and minor reference format differences','On','ok'],
+    ['Amount tolerance','Auto-pass if partner amount differs by ≤ ₹1 (rounding)','₹1.00','info'],
+    ['One-to-many','Single settlement covering multiple transactions','On','ok'],
+    ['Idempotency guard','Record duplicate "settled" webhooks only once','On','ok'],
+    ['Refund control','Release wallet refund only after partner file confirms failure','Enforced','ok'],
+    ['Auto-reversal','Raise sponsor-bank reversal on AePS debit-failed','On','ok'],
+    ['Dispute SLA','Escalate when < 12h remain of the 72-hour window','12h','info']];
+  return `<div class="ph"><div><div class="crumb">Control / Match Rules</div><h1>⚙️ Matching Rules Engine</h1>
+    <p>The logic the engine applies before anything reaches a human. Tuned for Shadval's wallet + NPCI settlement realities.</p></div>
+    <div class="ph-actions"><button class="btn pri" onclick="toast('Rules saved','ok','Engine will apply on next cycle')">Save changes</button></div></div>
+  <div class="card"><div class="tbl-wrap" style="border:none"><table><thead><tr><th>Rule</th><th>What it does</th><th>Setting</th><th class="right">Toggle</th></tr></thead>
+  <tbody>${rules.map(r=>`<tr><td class="strong">${r[0]}</td><td class="dim">${r[1]}</td><td><span class="bg ${r[3]}">${r[2]}</span></td>
+  <td class="right"><input type="checkbox" checked onclick="toast('Rule updated','ok','${r[0]} setting changed')"/></td></tr>`).join('')}</tbody></table></div></div>
+  <div class="note blue" style="margin-top:14px"><span>ℹ</span><div>Fuzzy matching keeps Shadval's exception pile small — AePS and DMT often settle T+1 with slightly different references, and exact-match-only tools would wrongly dump those into exceptions.</div></div>`;
+};
+/* ===== AUDIT ===== */
+PAGES.audit=function(){
+  const rows=[...AUDIT].reverse().map(a=>`<tr><td class="dim mono">${fmtDT(a.ts)}</td><td><span class="chip">${a.actor}</span></td><td class="strong">${a.action}</td><td class="dim">${a.detail}</td></tr>`).join('');
+  return `<div class="ph"><div><div class="crumb">Control / Audit Trail</div><h1>🛡️ Audit Trail</h1>
+    <p>Every reversal, refund and adjustment logged with actor and timestamp — for fraud control and NPCI / RBI-style scrutiny.</p></div>
+    <div class="ph-actions"><button class="btn" onclick="toast('Audit export queued','ok','Immutable log · CSV')">⬇ Export log</button></div></div>
+  <div class="card"><div class="tbl-wrap" style="border:none"><table><thead><tr><th>Timestamp</th><th>Actor</th><th>Action</th><th>Detail</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+};
+/* ===== RUN RECON + LIVE ===== */
+function runReconNow(sv){const label=sv?(SERVICES[sv]?SERVICES[sv].name:sv):'all rails';
+  openModal(`<div class="mh"><h3>⟳ Running reconciliation</h3></div>
+    <div class="mb"><div style="font-size:13px;margin-bottom:12px">3-way match engine running for <b>${label}</b>…</div>
+    <div id="recSteps" style="font-family:var(--mono);font-size:12px;line-height:2;color:var(--ink-2)"></div>
+    <div class="progline" style="margin-top:12px"><i id="recBar" style="width:0%"></i></div></div>`);
+  const steps=['Pulling partner settlement files…','Normalising column formats…','Posting to real-time ledger…','Running exact match…','Running fuzzy match (T+1 tolerance)…','Bucketing exceptions…','Applying refund control rule…','Tying out wallet ledger…','Cycle reconciled ✓'];
+  let i=0;const el=$('#recSteps');const iv=setInterval(()=>{
+    if(i<steps.length){el.innerHTML+=`<div>${i<steps.length-1?'▸':'✓'} ${steps[i]}</div>`;$('#recBar').style.width=((i+1)/steps.length*100)+'%';i++;}
+    else{clearInterval(iv);setTimeout(()=>{closeModal();logAudit('Recon cycle run',`Manual 3-way match · ${label}`);toast('Reconciliation complete','ok',`${label} · match rate ${agg().rate.toFixed(1)}%`);refreshBadges();go(CURRENT);},450);}
+  },320);}
+function startClock(){const c=$('#clock');setInterval(()=>{const d=new Date();c.innerHTML=`${fmtD(d)} · <b>${fmtT(d)}</b>`;},1000);}
+function startLive(){setInterval(()=>{
+  if(document.getElementById('login').style.display==='none'){
+    const sv=pick(Object.keys(SERVICES));const ret=pick(RET.filter(r=>r.active));const t=makeTxn(sv,ret,new Date());
+    t.exc=chance(.93)?null:pick(['DEBIT_FAILED','PENDING','AMOUNT_MISMATCH','FALSE_SUCCESS']);
+    if(t.exc){t.resolution='OPEN';t.svcOk=false;}else{t.resolution=null;}
+    TXN.unshift(t);FEED.unshift(t);if(FEED.length>18)FEED.pop();LIVECOUNT++;refreshBadges();
+    const lf=$('#liveFeed');if(lf){lf.insertAdjacentHTML('afterbegin',fitem(t));if(lf.children.length>18)lf.lastChild.remove();
+      const rs=$('#rollStatus');if(rs)rs.innerHTML=rollStatus();
+      const rt=$('#recentTbl tbody');if(rt){rt.insertAdjacentHTML('afterbegin',txnRow(t));if(rt.children.length>25)rt.lastChild.remove();}}
+  }},4200);}
+
+/* =========================================================
+   CONFIGURATION STATE (products, rules, tolerance, users, RBAC)
+   ========================================================= */
+let PRODUCTS=[
+  {code:'AEPS',name:'AePS',type:'Payout (Cash-out)',partner:'NPCI / Sponsor Bank',window:'T+1',charge:'0.45% + ₹2',file:'NPCI RGCS',active:true,sys:true},
+  {code:'DMT',name:'DMT',type:'Payout (Transfer)',partner:'Remitter Bank (IMPS/NEFT)',window:'T+1',charge:'0.50% (min ₹5)',file:'IMPS/NEFT Response',active:true,sys:true},
+  {code:'BBP',name:'BBPS / Recharge',type:'Bill / Recharge',partner:'BBPS / Operators',window:'72h dispute',charge:'2.0% margin',file:'Operator Report',active:true,sys:true},
+  {code:'UPI',name:'QR / UPI',type:'Collection',partner:'Settlement Bank',window:'Same-day ×4',charge:'Nil (0%)',file:'UPI Settlement MIS',active:true,sys:true}
+];
+let RULES=[
+  {name:'Exact match',rail:'All',keys:'Ref + Amount + Date',type:'Exact',on:true},
+  {name:'Fuzzy match',rail:'All',keys:'Ref (fuzzy) + Amount',type:'Fuzzy',on:true},
+  {name:'AePS RRN match',rail:'AePS',keys:'RRN + Amount',type:'Exact',on:true},
+  {name:'DMT UTR match',rail:'DMT',keys:'UTR + Amount (date ±1d)',type:'Fuzzy',on:true},
+  {name:'UPI batch match',rail:'QR / UPI',keys:'RRN + Amount per batch',type:'Exact',on:true},
+  {name:'Idempotency guard',rail:'All',keys:'Ref within 2 min = duplicate',type:'Exact',on:true},
+  {name:'Refund control',rail:'All',keys:'Refund only after file confirms',type:'Enforced',on:true},
+  {name:'Auto-reversal',rail:'AePS',keys:'Raise reversal on debit-failed',type:'Exact',on:true}
+];
+let TOLERANCE={
+  aeps:{amt:0.00,date:1,charge:0.50,dup:2},
+  dmt:{amt:0.00,date:1,charge:0.50,dup:2},
+  bbps:{amt:1.00,date:0,charge:0.50,dup:5},
+  qr:{amt:1.00,date:0,charge:0.00,dup:2}
+};
+let SETTINGS={cutoff:'23:30',autorun:'Every 30 min',sla:72,retain:'7 years',refundCtrl:true,notify:'Email + SMS',sftp:'sftp://partners.shadvalpay/settle/'};
+const ROLES=['Super Admin','Recon Manager','Recon Ops','Finance','Auditor','Retailer-Support'];
+let USERS=[
+  {id:'U001',name:'Rohit Ahuja',email:'rohit.ahuja@shadvalpay.co.in',mobile:'9811045321',role:'Super Admin',status:'Active',last:'2m ago'},
+  {id:'U002',name:'Sneha Kapoor',email:'sneha.kapoor@shadvalpay.co.in',mobile:'9871122334',role:'Recon Manager',status:'Active',last:'18m ago'},
+  {id:'U003',name:'Recon Ops',email:'recon.ops@shadvalpay.co.in',mobile:'9812233445',role:'Recon Ops',status:'Active',last:'now'},
+  {id:'U004',name:'Vikram Sethi',email:'vikram.sethi@shadvalpay.co.in',mobile:'9899001122',role:'Finance',status:'Active',last:'1h ago'},
+  {id:'U005',name:'Anand Rao (CA)',email:'anand.auditor@external.in',mobile:'9900112233',role:'Auditor',status:'Active',last:'3h ago'},
+  {id:'U006',name:'Meena Kumari',email:'meena.support@shadvalpay.co.in',mobile:'9700223344',role:'Retailer-Support',status:'Suspended',last:'2d ago'}
+];
+/* RBAC access matrix: A=Act, V=View, VA=View+Act, O=Own only, R=Restricted, X=None */
+const ACCESS_ROWS=[
+  ['Control Tower','VA','VA','VA','VA','V','V'],
+  ['Rail recon (AePS/DMT/BBPS/QR)','VA','VA','VA','V','V','O'],
+  ['Wallet ledger','VA','VA','V','VA','V','O'],
+  ['Commission recon','VA','VA','V','VA','V','X'],
+  ['Exceptions workbench','VA','VA','VA','V','V','X'],
+  ['Refund to wallet','A','A','R','A','X','X'],
+  ['Write-off / bank reversal','A','A','R','R','X','X'],
+  ['Disputes & refunds','VA','VA','VA','V','V','Raise'],
+  ['Settlement files (upload/pull)','A','A','A','V','V','X'],
+  ['GST / Tax recon','VA','V','X','VA','V','X'],
+  ['Reports & MIS','VA','VA','O','VA','V','O'],
+  ['Add Product / Rules / Tolerance','A','V','X','X','X','X'],
+  ['General Settings','A','X','X','X','X','X'],
+  ['User & Role management','A','X','X','X','X','X'],
+  ['Audit trail','V','V','X','V','V','X']
+];
+const ACC_LABEL={VA:'View + Act',V:'View',A:'Act',O:'Own only',R:'Restricted',X:'No access',Raise:'Raise only'};
+const ACC_CLS={VA:'ok',V:'info',A:'ok',O:'gray',R:'err',X:'gray',Raise:'warn'};
+
+/* ===== GST DATA ===== */
+let GST_2B=[], GST_1v3B=[];
+function genGST(){
+  const vendors=['Bharti Airtel Ltd','Reliance Jio Infocomm','Tata Teleservices','NPCI','Amazon Web Services','Tally Solutions','Zoho Corp','Redington India','Ingram Micro','Delhi Cyber Hub Rentals','Karvy Tech','Comviva Technologies'];
+  const gstins=['07AAACB','29AABCR','07AAACT','27AAACN','29AAACA','29AABCT','33AAACZ','33AAACR','29AABCI','07AABCD','36AABCK','36AABCC'];
+  for(let i=0;i<40;i++){
+    const v=ri(0,vendors.length-1);const tv=ri(2,80)*1000;const gst=+(tv*0.18).toFixed(2);
+    const roll=rng();let status,bookTv=tv,bookGst=gst;
+    if(roll<0.7)status='Matched';
+    else if(roll<0.8){status='Suggested';bookGst=+(gst+ri(1,4)).toFixed(2);}
+    else if(roll<0.88){status='Mismatch';bookTv=tv+ri(100,900);bookGst=+(bookTv*0.18).toFixed(2);}
+    else if(roll<0.95)status='Missing in PR';
+    else status='Missing in 2B';
+    GST_2B.push({inv:'INV-'+ri(1000,9999),vendor:vendors[v],gstin:gstins[v]+ri(1000,9999)+'Z'+ri(1,9),date:`${pad(ri(1,28))} ${pick(['Apr','May','Jun'])} 2026`,
+      taxable:tv,gst,bookTaxable:status==='Missing in PR'?0:bookTv,bookGst:status==='Missing in PR'?0:bookGst,
+      status,itc:status==='Matched'||status==='Suggested'?'Eligible':status==='Mismatch'?'Pending':status==='Missing in 2B'?'Ineligible':'Pending',
+      reason:status==='Mismatch'?pick(['Taxable value differs','Tax amount differs','Wrong GSTIN','Invoice no. differs']):status==='Missing in 2B'?'Supplier not filed GSTR-1':status==='Missing in PR'?'Not booked in purchase register':status==='Suggested'?'Minor tax rounding':'—',action:null});
+  }
+  // GSTR-1 vs 3B summary rows (per month)
+  ['April 2026','May 2026','June 2026'].forEach(m=>{
+    const g1=ri(40,90)*10000;const diff=chance(.4)?ri(-500,800):0;
+    GST_1v3B.push({period:m,g1Taxable:g1,g1Tax:+(g1*0.18).toFixed(0),b3Taxable:g1+diff,b3Tax:+((g1+diff)*0.18).toFixed(0),status:diff===0?'Matched':'Mismatch',diff});
+  });
+}
+/*PART6*/
+/* ===== GST / TAX RECON ===== */
+PAGES['rec-gst']=function(){
+  const b=GST_2B;
+  const cnt=s=>b.filter(x=>x.status===s).length;
+  const eligible=b.filter(x=>x.itc==='Eligible').reduce((s,x)=>s+x.gst,0);
+  const atrisk=b.filter(x=>x.status==='Mismatch'||x.status==='Missing in 2B').reduce((s,x)=>s+x.gst,0);
+  const g1=GST_1v3B;
+  const rows=b.map(x=>{const st={'Matched':'ok','Suggested':'info','Mismatch':'warn','Missing in PR':'pur','Missing in 2B':'err'}[x.status];
+    return `<tr onclick="openGst('${x.inv}')" data-g="${x.status}"><td class="mono">${x.inv}</td><td>${x.vendor}<div class="dim" style="font-size:10.5px">${x.gstin}</div></td>
+      <td class="dim mono">${x.date}</td><td class="amt">${money(x.taxable)}</td><td class="amt">${money(x.gst)}</td>
+      <td><span class="bg ${st}">${x.status}</span></td><td>${x.action?`<span class="bg ok plain">${x.action}</span>`:`<span class="chip">${x.itc}</span>`}</td></tr>`;}).join('');
+  const g1rows=g1.map(r=>`<tr><td class="strong">${r.period}</td><td class="amt">${money0(r.g1Taxable)}</td><td class="amt">${money0(r.g1Tax)}</td>
+    <td class="amt">${money0(r.b3Taxable)}</td><td class="amt">${money0(r.b3Tax)}</td>
+    <td>${r.status==='Matched'?'<span class="bg ok">Matched</span>':`<span class="bg warn">Diff ${money0(Math.abs(r.diff*0.18))}</span>`}</td></tr>`).join('');
+  return `<div class="ph"><div><div class="crumb">Reconciliation / GST & Tax</div><h1>🧮 GST & Tax Reconciliation</h1>
+    <p>GST recon is a cluster, not one report. Covers GSTR-2B vs Purchase Register (ITC), GSTR-1 vs GSTR-3B (liability), and GSTR-3B vs 2B — done per GSTIN, then at PAN level.</p></div>
+    <div class="ph-actions"><button class="btn" onclick="toast('GSTR-2B pulled','ok','Fetched from GST portal for the period')">⬇ Pull GSTR-2B</button>
+    <button class="btn pri" onclick="runReconNow('gst')">⟳ Run GST recon</button></div></div>
+  <div class="pill-row">
+    <div class="statpill"><div class="sl">Invoices</div><div class="sv">${b.length}</div></div>
+    <div class="statpill"><div class="sl">Matched</div><div class="sv" style="color:var(--green)">${cnt('Matched')}</div></div>
+    <div class="statpill"><div class="sl">Mismatch</div><div class="sv" style="color:var(--amber)">${cnt('Mismatch')+cnt('Suggested')}</div></div>
+    <div class="statpill"><div class="sl">Missing in 2B</div><div class="sv" style="color:var(--red)">${cnt('Missing in 2B')}</div></div>
+    <div class="statpill"><div class="sl">Missing in PR</div><div class="sv" style="color:var(--purple)">${cnt('Missing in PR')}</div></div>
+    <div class="statpill"><div class="sl">Eligible ITC</div><div class="sv" style="font-size:14px;color:var(--green)">${money0(eligible)}</div></div>
+    <div class="statpill"><div class="sl">ITC at risk</div><div class="sv" style="font-size:14px;color:var(--red)">${money0(atrisk)}</div></div></div>
+  <div class="note"><span>⚠</span><div><b>Rule 36(4) / Section 16(2):</b> ITC can be claimed only for invoices reflected in GSTR-2B. Missing-in-2B invoices mean the supplier has not filed GSTR-1 — follow up before claiming.</div></div>
+  <div class="tabs">
+    <div class="tab active" onclick="subTab(this,'gst-2b')">GSTR-2B vs Purchase Register <span class="tcnt">${b.length}</span></div>
+    <div class="tab" onclick="subTab(this,'gst-13b')">GSTR-1 vs GSTR-3B <span class="tcnt">${g1.length}</span></div>
+    <div class="tab" onclick="subTab(this,'gst-3b2b')">GSTR-3B vs 2B (ITC)</div></div>
+  <div class="subpane on" id="gst-2b">
+    <div class="fbar"><div class="search"><input placeholder="Search vendor / invoice / GSTIN…" oninput="filterTable(this,'#gstTbl')"/></div>
+      <div class="seg"><button class="on" onclick="filterGst('')">All</button><button onclick="filterGst('Matched')">Matched</button>
+        <button onclick="filterGst('Suggested')">Suggested</button><button onclick="filterGst('Mismatch')">Mismatch</button>
+        <button onclick="filterGst('Missing in 2B')">Missing 2B</button><button onclick="filterGst('Missing in PR')">Missing PR</button></div></div>
+    <div class="tbl-wrap" id="gstTbl"><table><thead><tr><th>Invoice</th><th>Vendor / GSTIN</th><th>Date</th><th class="right">Taxable</th><th class="right">GST</th><th>Status</th><th>ITC action</th></tr></thead>
+    <tbody id="gstBody">${rows}</tbody></table></div></div>
+  <div class="subpane" id="gst-13b">
+    <div class="note blue"><span>ℹ</span><div>Outward supplies in GSTR-1 must match the liability declared in GSTR-3B Table 3.1. Any gap is under/over-reporting and must be corrected before filing.</div></div>
+    <div class="tbl-wrap"><table><thead><tr><th>Period</th><th class="right">GSTR-1 Taxable</th><th class="right">GSTR-1 Tax</th><th class="right">GSTR-3B Taxable</th><th class="right">GSTR-3B Tax</th><th>Status</th></tr></thead><tbody>${g1rows}</tbody></table></div></div>
+  <div class="subpane" id="gst-3b2b">
+    <div class="note blue"><span>ℹ</span><div>ITC claimed in GSTR-3B (Table 4) must not exceed eligible ITC in GSTR-2B. Excess claims trigger DRC-01B notices.</div></div>
+    <div class="pill-row"><div class="statpill"><div class="sl">ITC eligible (2B)</div><div class="sv" style="font-size:15px;color:var(--green)">${money0(eligible)}</div></div>
+      <div class="statpill"><div class="sl">ITC claimed (3B)</div><div class="sv" style="font-size:15px">${money0(eligible+ri(2000,9000))}</div></div>
+      <div class="statpill"><div class="sl">Excess claim</div><div class="sv" style="font-size:15px;color:var(--red)">${money0(ri(2000,9000))}</div></div></div>
+    <div class="note"><span>⚠</span><div>Excess ITC detected — reverse in next GSTR-3B or keep supporting workings ready for a possible notice.</div></div></div>`;
+};
+function filterGst(s){const seg=event.target.parentElement;seg.querySelectorAll('button').forEach(b=>b.classList.remove('on'));event.target.classList.add('on');
+  $$('#gstBody tr').forEach(tr=>{tr.style.display=(!s||tr.dataset.g===s)?'':'none';});}
+function openGst(inv){const x=GST_2B.find(g=>g.inv===inv);const st={'Matched':'ok','Suggested':'info','Mismatch':'warn','Missing in PR':'pur','Missing in 2B':'err'}[x.status];
+  const diff2=x.status==='Missing in PR';
+  openDrawer(`<div class="dr-h"><div><h2>${x.inv} <span class="bg ${st}" style="vertical-align:middle">${x.status}</span></h2><div class="sub">${x.vendor} · ${x.gstin}</div></div><button class="dr-x" onclick="closeDrawer()">✕</button></div>
+    <div class="dr-b"><div class="dsec"><h4>Two-way match · GSTR-2B vs Purchase Register</h4><div class="match3" style="grid-template-columns:1fr 1fr">
+      <div class="m3 ${x.status==='Missing in 2B'?'m-bad':'m-ok'}"><div class="m3h">GSTR-2B (supplier) <span class="m3tick">${x.status==='Missing in 2B'?'❌':'✅'}</span></div>
+        <div class="m3row"><span>Taxable</span><span>${x.status==='Missing in 2B'?'—':money(x.taxable)}</span></div><div class="m3row"><span>GST</span><span>${x.status==='Missing in 2B'?'—':money(x.gst)}</span></div></div>
+      <div class="m3 ${diff2?'m-bad':x.status==='Mismatch'?'m-wait':'m-ok'}"><div class="m3h">Purchase Register <span class="m3tick">${diff2?'❌':x.status==='Mismatch'?'⚠':'✅'}</span></div>
+        <div class="m3row"><span>Taxable</span><span>${diff2?'—':money(x.bookTaxable)}</span></div><div class="m3row"><span>GST</span><span>${diff2?'—':money(x.bookGst)}</span></div></div></div>
+      <div class="note ${x.status==='Matched'?'green':''}"><span>${x.status==='Matched'?'✓':'⚠'}</span><div><b>${x.status}.</b> ${x.reason}</div></div></div>
+      <div class="dsec"><h4>Invoice detail</h4><div class="kv"><div class="k">Invoice</div><div class="v">${x.inv}</div><div class="k">Vendor</div><div class="v">${x.vendor}</div>
+        <div class="k">GSTIN</div><div class="v">${x.gstin}</div><div class="k">Date</div><div class="v">${x.date}</div>
+        <div class="k">Taxable value</div><div class="v">${money(x.taxable)}</div><div class="k">GST (18%)</div><div class="v">${money(x.gst)}</div>
+        <div class="k">ITC status</div><div class="v">${x.itc}</div></div></div></div>
+    <div class="dr-f"><button class="btn ghost" onclick="closeDrawer()">Close</button>
+      <button class="btn" onclick="gstAction('${inv}','Supplier follow-up')">Follow up supplier</button>
+      <button class="btn" style="background:var(--amber);color:#fff;border:none" onclick="gstAction('${inv}','ITC Pending')">Mark ITC Pending</button>
+      <button class="btn ok" onclick="gstAction('${inv}','ITC Claimed')" ${x.status==='Missing in 2B'?'disabled':''}>Claim ITC</button></div>`);}
+function gstAction(inv,act){const x=GST_2B.find(g=>g.inv===inv);
+  if(act==='ITC Claimed'&&x.status==='Missing in 2B'){toast('Blocked','err','Cannot claim ITC — invoice not in GSTR-2B (Rule 36(4))');return;}
+  x.action=act;logAudit('GST '+act,`${inv} · ${x.vendor} · ${money(x.gst)}`);toast('GST: '+act,'ok',`${inv} · ${money(x.gst)}`);closeDrawer();refreshBadges();go('rec-gst');}
+/*PART7*/
+/* ===== ADD PRODUCT / RAIL ===== */
+PAGES['config-products']=function(){
+  const rows=PRODUCTS.map((p,i)=>`<tr><td><span class="strong">${p.name}</span> <span class="chip">${p.code}</span>${p.sys?'':' <span class="flag" style="background:var(--green-l);color:var(--green)">Custom</span>'}</td>
+    <td>${p.type}</td><td>${p.partner}</td><td><span class="chip">${p.window}</span></td><td class="mono">${p.charge}</td><td>${p.file}</td>
+    <td>${p.active?'<span class="bg ok plain">Active</span>':'<span class="bg gray plain">Inactive</span>'}</td>
+    <td class="right"><button class="btn sm" onclick="toggleProduct(${i})">${p.active?'Disable':'Enable'}</button></td></tr>`).join('');
+  return `<div class="ph"><div><div class="crumb">Configuration / Add Product</div><h1>➕ Products & Rails</h1>
+    <p>Add a new service rail (Micro-ATM, FASTag, Payout, Credit Card Bill Pay…) with its own settlement partner, window and recon config — no coding needed. It then appears in reconciliation automatically.</p></div>
+    <div class="ph-actions"><button class="btn pri" onclick="addProduct()">➕ Add product</button></div></div>
+  <div class="card"><div class="tbl-wrap" style="border:none"><table><thead><tr><th>Product</th><th>Type</th><th>Settlement partner</th><th>Window</th><th>Charge model</th><th>Settlement file</th><th>Status</th><th class="right">Action</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+  <div class="note blue" style="margin-top:14px"><span>ℹ</span><div>Each product's window drives its recon clock — T+0, T+1, same-day ×4 or a 72-hour dispute window. The engine picks the right matching logic from this config.</div></div>`;
+};
+function addProduct(){openModal(`<div class="mh"><h3>Add new product / rail</h3><button class="dr-x" onclick="closeModal()">✕</button></div>
+  <div class="mb"><div class="field"><label>Product name</label><input id="pName" placeholder="e.g. Micro-ATM"/></div>
+    <div class="field"><label>Short code</label><input id="pCode" placeholder="e.g. MATM"/></div>
+    <div class="field"><label>Service type</label><select id="pType"><option>Payout (Cash-out)</option><option>Payout (Transfer)</option><option>Collection</option><option>Bill / Recharge</option><option>Verification API</option></select></div>
+    <div class="field"><label>Settlement partner</label><input id="pPartner" placeholder="e.g. Sponsor Bank / NPCI"/></div>
+    <div class="field"><label>Settlement window</label><select id="pWin"><option>T+0</option><option>T+1</option><option>Same-day ×4</option><option>72h dispute</option><option>Intraday</option></select></div>
+    <div class="field"><label>Charge / commission model</label><input id="pCharge" placeholder="e.g. 0.50% + ₹2"/></div>
+    <div class="field"><label>Settlement file</label><input id="pFile" placeholder="e.g. Partner Settlement Report"/></div></div>
+  <div class="mf"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn pri" onclick="saveProduct()">Save product</button></div>`);}
+function saveProduct(){const name=$('#pName').value.trim();if(!name){toast('Name required','err','Enter a product name');return;}
+  PRODUCTS.push({code:($('#pCode').value||name.slice(0,4)).toUpperCase(),name,type:$('#pType').value,partner:$('#pPartner').value||'—',window:$('#pWin').value,charge:$('#pCharge').value||'—',file:$('#pFile').value||'—',active:true,sys:false});
+  logAudit('Product added',name);closeModal();toast('Product added','ok',name+' is now live in reconciliation');go('config-products');}
+function toggleProduct(i){PRODUCTS[i].active=!PRODUCTS[i].active;logAudit('Product '+(PRODUCTS[i].active?'enabled':'disabled'),PRODUCTS[i].name);toast('Product updated','ok',PRODUCTS[i].name+' '+(PRODUCTS[i].active?'enabled':'disabled'));go('config-products');}
+
+/* ===== MATCH RULES (editable) ===== */
+PAGES.rules=function(){
+  const rows=RULES.map((r,i)=>`<tr><td class="strong">${r.name}</td><td><span class="chip">${r.rail}</span></td><td class="dim">${r.keys}</td>
+    <td><span class="bg ${r.type==='Fuzzy'?'info':r.type==='Enforced'?'ok':'gray'}">${r.type}</span></td>
+    <td class="right"><input type="checkbox" ${r.on?'checked':''} onclick="toggleRule(${i})"/></td></tr>`).join('');
+  return `<div class="ph"><div><div class="crumb">Control / Match Rules</div><h1>⚙️ Matching Rules Engine</h1>
+    <p>The logic the engine applies before anything reaches a human. Add or edit rules per rail — this is what decides how much auto-matches vs lands in exceptions.</p></div>
+    <div class="ph-actions"><button class="btn pri" onclick="addRule()">➕ Add rule</button></div></div>
+  <div class="card"><div class="tbl-wrap" style="border:none"><table><thead><tr><th>Rule</th><th>Rail</th><th>Match keys</th><th>Type</th><th class="right">On</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+  <div class="note blue" style="margin-top:14px"><span>ℹ</span><div>Fuzzy matching keeps the exception pile small — AePS and DMT often settle T+1 with slightly different references, and exact-match-only rules would wrongly dump those into exceptions.</div></div>`;
+};
+function addRule(){openModal(`<div class="mh"><h3>Add matching rule</h3><button class="dr-x" onclick="closeModal()">✕</button></div>
+  <div class="mb"><div class="field"><label>Rule name</label><input id="rName" placeholder="e.g. FASTag reference match"/></div>
+    <div class="field"><label>Applies to rail</label><select id="rRail"><option>All</option>${PRODUCTS.map(p=>`<option>${p.name}</option>`).join('')}<option>GST</option></select></div>
+    <div class="field"><label>Match keys</label><input id="rKeys" placeholder="e.g. Ref + Amount (date ±1d)"/></div>
+    <div class="field"><label>Match type</label><select id="rType"><option>Exact</option><option>Fuzzy</option><option>Enforced</option></select></div></div>
+  <div class="mf"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn pri" onclick="saveRule()">Save rule</button></div>`);}
+function saveRule(){const name=$('#rName').value.trim();if(!name){toast('Name required','err','Enter a rule name');return;}
+  RULES.push({name,rail:$('#rRail').value,keys:$('#rKeys').value||'—',type:$('#rType').value,on:true});
+  logAudit('Rule added',name);closeModal();toast('Rule added','ok',name+' will apply on next cycle');go('rules');}
+function toggleRule(i){RULES[i].on=!RULES[i].on;logAudit('Rule '+(RULES[i].on?'enabled':'disabled'),RULES[i].name);toast('Rule updated','ok',RULES[i].name+' '+(RULES[i].on?'on':'off'));}
+
+/* ===== EXCEPTION TOLERANCE ===== */
+PAGES['config-tolerance']=function(){
+  const rows=Object.keys(SERVICES).map(sv=>{const t=TOLERANCE[sv];
+    return `<tr><td>${svcTag(sv)} <span class="strong">${SERVICES[sv].name}</span></td>
+      <td class="right mono">₹${t.amt.toFixed(2)}</td><td class="right mono">${t.date} day</td><td class="right mono">₹${t.charge.toFixed(2)}</td><td class="right mono">${t.dup} min</td>
+      <td class="right"><button class="btn sm" onclick="editTol('${sv}')">Edit</button></td></tr>`;}).join('');
+  return `<div class="ph"><div><div class="crumb">Configuration / Exception Tolerance</div><h1>🎚️ Exception Tolerance</h1>
+    <p>The fine-tuning layer, set per rail. Anything inside tolerance auto-matches; anything outside becomes an exception. This one screen decides your match rate.</p></div></div>
+  <div class="card"><div class="tbl-wrap" style="border:none"><table><thead><tr><th>Rail</th><th class="right">Amount tolerance</th><th class="right">Date / lag</th><th class="right">Charge tolerance</th><th class="right">Duplicate window</th><th class="right">Action</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+  <div class="note" style="margin-top:14px"><span>⚠</span><div>Set tolerance too tight and clean transactions land in exceptions (team overloaded). Too loose and real breaks slip through (money leaks). Tune per rail based on the partner's behaviour.</div></div>`;
+};
+function editTol(sv){const t=TOLERANCE[sv];openModal(`<div class="mh"><h3>Tolerance · ${SERVICES[sv].name}</h3><button class="dr-x" onclick="closeModal()">✕</button></div>
+  <div class="mb"><div class="field"><label>Amount tolerance (₹) — auto-pass if partner amount differs by ≤</label><input id="tAmt" type="number" step="0.01" value="${t.amt}"/></div>
+    <div class="field"><label>Date / settlement lag allowed (days)</label><input id="tDate" type="number" value="${t.date}"/></div>
+    <div class="field"><label>Charge / commission tolerance (₹)</label><input id="tCharge" type="number" step="0.01" value="${t.charge}"/></div>
+    <div class="field"><label>Duplicate detection window (minutes)</label><input id="tDup" type="number" value="${t.dup}"/></div></div>
+  <div class="mf"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn pri" onclick="saveTol('${sv}')">Save tolerance</button></div>`);}
+function saveTol(sv){TOLERANCE[sv]={amt:+$('#tAmt').value,date:+$('#tDate').value,charge:+$('#tCharge').value,dup:+$('#tDup').value};
+  logAudit('Tolerance updated',SERVICES[sv].name);closeModal();toast('Tolerance saved','ok',SERVICES[sv].name+' · applies next cycle');go('config-tolerance');}
+
+/* ===== SETTINGS ===== */
+PAGES['config-settings']=function(){
+  return `<div class="ph"><div><div class="crumb">Configuration / Settings</div><h1>🔧 General Settings</h1>
+    <p>Central control of the platform's behaviour — cycle timings, auto-run, SLA, notifications and the refund-control rule.</p></div>
+    <div class="ph-actions"><button class="btn pri" onclick="saveSettings()">Save settings</button></div></div>
+  <div class="cols c-2e">
+    <div class="card"><div class="card-h"><h3>Reconciliation cycle</h3></div><div class="card-b">
+      <div class="field"><label>Daily cut-off time</label><input id="sCut" value="${SETTINGS.cutoff}"/></div>
+      <div class="field"><label>Auto-run schedule</label><select id="sRun"><option>Every 15 min</option><option ${SETTINGS.autorun==='Every 30 min'?'selected':''}>Every 30 min</option><option>Hourly</option><option>End of day only</option></select></div>
+      <div class="field"><label>Partner file path (SFTP)</label><input id="sSftp" value="${SETTINGS.sftp}"/></div>
+      <div class="field"><label>Data retention</label><select id="sRet"><option>3 years</option><option>5 years</option><option ${SETTINGS.retain==='7 years'?'selected':''}>7 years</option></select></div></div></div>
+    <div class="card"><div class="card-h"><h3>Controls & alerts</h3></div><div class="card-b">
+      <div class="field"><label>Dispute SLA (hours)</label><input id="sSla" type="number" value="${SETTINGS.sla}"/></div>
+      <div class="field"><label>Notification channels</label><select id="sNotify"><option>Email only</option><option ${SETTINGS.notify==='Email + SMS'?'selected':''}>Email + SMS</option><option>Email + SMS + Slack</option></select></div>
+      <div class="field"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="sRefund" ${SETTINGS.refundCtrl?'checked':''} style="width:auto"/> Enforce refund-control rule (refund only after partner file confirms failure)</label></div>
+      <div class="note green" style="margin-top:6px"><span>🔒</span><div>Keeping refund-control enforced is the single most important setting — it stops money leakage. Only Super Admin can turn it off.</div></div></div></div></div>`;
+};
+function saveSettings(){SETTINGS.cutoff=$('#sCut').value;SETTINGS.autorun=$('#sRun').value;SETTINGS.sftp=$('#sSftp').value;SETTINGS.retain=$('#sRet').value;
+  SETTINGS.sla=+$('#sSla').value;SETTINGS.notify=$('#sNotify').value;SETTINGS.refundCtrl=$('#sRefund').checked;
+  logAudit('Settings updated','Cycle / SLA / notifications changed');toast('Settings saved','ok','Applied for the next cycle');}
+
+/* ===== USERS & ROLES (RBAC) ===== */
+PAGES['config-users']=function(){
+  const rows=USERS.map((u,i)=>`<tr onclick="openUser('${u.id}')"><td><div class="avatar" style="width:26px;height:26px;font-size:10px;display:inline-grid;vertical-align:middle;margin-right:8px">${u.name.split(' ').map(w=>w[0]).slice(0,2).join('')}</div><span class="strong">${u.name}</span></td>
+    <td class="dim">${u.email}</td><td><span class="chip">${u.role}</span></td><td class="dim">${u.last}</td>
+    <td>${u.status==='Active'?'<span class="bg ok plain">Active</span>':'<span class="bg err plain">Suspended</span>'}</td>
+    <td class="right"><button class="btn sm" onclick="event.stopPropagation();toggleUser(${i})">${u.status==='Active'?'Suspend':'Activate'}</button></td></tr>`).join('');
+  const matrixHead=`<tr><th style="min-width:220px">Module / Action</th>${ROLES.map(r=>`<th class="right">${r}</th>`).join('')}</tr>`;
+  const matrixRows=ACCESS_ROWS.map(row=>{const risk=['Refund to wallet','Write-off / bank reversal','General Settings','User & Role management','Add Product / Rules / Tolerance'].includes(row[0]);
+    return `<tr><td class="${risk?'strong':''}" style="${risk?'color:var(--red-d)':''}">${row[0]}</td>${row.slice(1).map(c=>`<td class="right"><span class="bg ${ACC_CLS[c]} plain" style="font-size:9.5px">${ACC_LABEL[c]}</span></td>`).join('')}</tr>`;}).join('');
+  return `<div class="ph"><div><div class="crumb">Configuration / Users & Roles</div><h1>👥 Users, Roles & Access</h1>
+    <p>Create users, assign a role, and the role decides what they can see and do. Risky money actions and all config are restricted to senior roles — the maker-checker discipline regulators expect.</p></div>
+    <div class="ph-actions"><button class="btn pri" onclick="createUser()">➕ Create user</button></div></div>
+  <div class="pill-row">
+    <div class="statpill"><div class="sl">Users</div><div class="sv">${USERS.length}</div></div>
+    <div class="statpill"><div class="sl">Active</div><div class="sv" style="color:var(--green)">${USERS.filter(u=>u.status==='Active').length}</div></div>
+    <div class="statpill"><div class="sl">Roles</div><div class="sv">${ROLES.length}</div></div>
+    <div class="statpill"><div class="sl">Suspended</div><div class="sv" style="color:var(--red)">${USERS.filter(u=>u.status!=='Active').length}</div></div></div>
+  <div class="card" style="margin-bottom:14px"><div class="card-h"><h3>Users</h3><span class="hint">click a user to edit role/access</span></div>
+    <div class="tbl-wrap" style="border:none"><table><thead><tr><th>User</th><th>Email</th><th>Role</th><th>Last active</th><th>Status</th><th class="right">Action</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+  <div class="card"><div class="card-h"><h3>Role access matrix — what you can provide vs restrict</h3><span class="hint">green = allowed · red = restricted</span></div>
+    <div class="tbl-wrap" style="border:none"><table><thead>${matrixHead}</thead><tbody>${matrixRows}</tbody></table></div></div>
+  <div class="note blue" style="margin-top:14px"><span>ℹ</span><div>Key restrictions: only <b>Super Admin</b> creates users or changes rules/settings; <b>refund / write-off / reversal</b> are blocked for junior Ops; the <b>Auditor</b> can read everything but change nothing; <b>Retailer-Support</b> sees only its own retailers.</div></div>`;
+};
+function createUser(){openModal(`<div class="mh"><h3>Create user</h3><button class="dr-x" onclick="closeModal()">✕</button></div>
+  <div class="mb"><div class="field"><label>Full name</label><input id="uName" placeholder="e.g. Priya Nair"/></div>
+    <div class="field"><label>Email</label><input id="uEmail" placeholder="name@shadvalpay.co.in"/></div>
+    <div class="field"><label>Mobile</label><input id="uMobile" placeholder="10-digit mobile"/></div>
+    <div class="field"><label>Role (decides access)</label><select id="uRole">${ROLES.map(r=>`<option>${r}</option>`).join('')}</select></div>
+    <div class="note blue"><span>ℹ</span><div>The selected role sets exactly what this user can view and act on, per the access matrix. You can change it any time.</div></div></div>
+  <div class="mf"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn pri" onclick="saveUser()">Create user</button></div>`);}
+function saveUser(){const name=$('#uName').value.trim();if(!name){toast('Name required','err','Enter the user name');return;}
+  const id='U'+String(USERS.length+1).padStart(3,'0');
+  USERS.push({id,name,email:$('#uEmail').value||name.toLowerCase().replace(/\s/g,'.')+'@shadvalpay.co.in',mobile:$('#uMobile').value||'—',role:$('#uRole').value,status:'Active',last:'never'});
+  logAudit('User created',name+' · '+$('#uRole').value);closeModal();toast('User created','ok',name+' · role: '+$('#uRole').value);go('config-users');}
+function toggleUser(i){USERS[i].status=USERS[i].status==='Active'?'Suspended':'Active';logAudit('User '+USERS[i].status.toLowerCase(),USERS[i].name);toast('User updated','ok',USERS[i].name+' '+USERS[i].status);go('config-users');}
+function openUser(id){const u=USERS.find(x=>x.id===id);const ri=ROLES.indexOf(u.role)+1;
+  const access=ACCESS_ROWS.map(row=>`<div class="m3row"><span>${row[0]}</span><span><span class="bg ${ACC_CLS[row[ri]]} plain" style="font-size:9.5px">${ACC_LABEL[row[ri]]}</span></span></div>`).join('');
+  openDrawer(`<div class="dr-h"><div><h2>${u.name}</h2><div class="sub">${u.id} · ${u.email} · ${u.mobile}</div></div><button class="dr-x" onclick="closeDrawer()">✕</button></div>
+    <div class="dr-b"><div class="dsec"><h4>Role</h4><div class="field"><label>Assigned role</label><select id="urRole" onchange="changeRole('${id}',this.value)">${ROLES.map(r=>`<option ${r===u.role?'selected':''}>${r}</option>`).join('')}</select></div>
+      <div class="kv"><div class="k">Status</div><div class="v">${u.status}</div><div class="k">Last active</div><div class="v">${u.last}</div></div></div>
+      <div class="dsec"><h4>Effective access for this role</h4><div style="border:1px solid var(--line);border-radius:10px;padding:12px">${access}</div></div></div>
+    <div class="dr-f"><button class="btn ghost" onclick="closeDrawer()">Close</button>
+      <button class="btn ${u.status==='Active'?'red':'ok'}" onclick="toggleUser(${USERS.indexOf(u)});closeDrawer()">${u.status==='Active'?'Suspend user':'Activate user'}</button></div>`);}
+function changeRole(id,role){const u=USERS.find(x=>x.id===id);u.role=role;logAudit('Role changed',u.name+' → '+role);toast('Role updated','ok',u.name+' is now '+role);openUser(id);}
+</script>
+</body>
+</html>
